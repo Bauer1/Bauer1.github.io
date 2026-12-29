@@ -1,6 +1,8 @@
 import numpy as np
 from scipy.stats import norm
 
+from .validation import check_alpha, check_arm, counts, positive_size
+
 
 def two_proportion_z_test(s_a, s_b, n_a, n_b):
     """Two-sided Z-test for independent proportions.
@@ -8,8 +10,8 @@ def two_proportion_z_test(s_a, s_b, n_a, n_b):
     Supports scalar and NumPy array inputs.
     """
 
-    s_a = np.asarray(s_a, dtype=float)
-    s_b = np.asarray(s_b, dtype=float)
+    s_a = counts(s_a, n_a)
+    s_b = counts(s_b, n_b)
 
     p_a = s_a / n_a
     p_b = s_b / n_b
@@ -21,6 +23,7 @@ def two_proportion_z_test(s_a, s_b, n_a, n_b):
         * (1 / n_a + 1 / n_b)
     )
 
+    # Identical constant arms provide no evidence against equality.
     z = np.divide(
         p_b - p_a,
         se,
@@ -44,6 +47,10 @@ def simulate_rejection_rate(
 ):
     """Estimate the rejection probability via Monte Carlo."""
 
+    check_arm(p_a, n_a)
+    check_arm(p_b, n_b)
+    check_alpha(alpha)
+    positive_size(n_simulations)
     rng = np.random.default_rng(seed)
 
     s_a = rng.binomial(n_a, p_a, n_simulations)

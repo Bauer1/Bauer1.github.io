@@ -1,5 +1,7 @@
 import numpy as np
 
+from .validation import check_arm, positive_size
+
 
 def simulate_experiments(
     p_a: float,
@@ -11,6 +13,9 @@ def simulate_experiments(
 ) -> np.ndarray:
     """Simulate independent A/B experiments."""
 
+    check_arm(p_a, n_a)
+    check_arm(p_b, n_b)
+    positive_size(n_simulations)
     rng = np.random.default_rng(seed)
 
     s_a = rng.binomial(n_a, p_a, n_simulations)
@@ -29,6 +34,8 @@ def theoretical_variance(
     n_b: int
 ) -> float:
 
+    check_arm(p_a, n_a)
+    check_arm(p_b, n_b)
     return (
         p_a * (1 - p_a) / n_a
         + p_b * (1 - p_b) / n_b

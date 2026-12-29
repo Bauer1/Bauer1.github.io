@@ -1,7 +1,10 @@
 ---
 title: "A/B Testing: From Mathematical Theory to Business Decisions"
-subtitle: "A mathematical and computational investigation of controlled experiments"
-description: "How large should a cashback experiment be? I use probability models and Monte Carlo simulations to study sample size, statistical power, and uncertainty in A/B tests."
+subtitle: "How much evidence does a cashback experiment need to justify a rollout?"
+description: "A Monte Carlo study of two-proportion tests, interval coverage and the gap between detecting uplift and establishing profitability."
+abstract: |
+  A hypothetical bank raises cashback from 1% to 3%. If conversion rises from 20% to 22%, how often would an experiment establish that the change pays for itself? I derive the two-proportion test and compare three interval estimators. Across 180 designs, sparse counts and unequal allocation can push false positive rates above or below their targets. With 6,510 customers per arm, 79.88% of 10,000 experiments detect positive uplift, but only 14.90% place the entire 95% profit interval above zero. The difference reflects the smaller distance from the assumed effect to break-even.
+
 image: distributions.png
 author: "Bauyrzhan Zhumabay"
 date: "2026-12-29"
@@ -16,58 +19,29 @@ number-sections: true
 toc: true
 toc-depth: 3
 draft: false
+language:
+  title-block-published: "Draft dated"
+lightbox: true
+include-in-header:
+  text: |
+    <style>
+    main figure, main img.figure-img { max-width: 100%; height: auto; }
+    .quarto-title-banner .description,
+    .quarto-title-banner .quarto-category { color: #e0eff5; opacity: 1; }
+    </style>
+code-fold: true
+code-copy: true
+execute:
+  freeze: auto
+bibliography: references.bib
+link-citations: true
 ---
-
-## Abstract {.unnumbered}
-
-A/B testing is one of the fundamental tools of modern
-data-driven decision-making. Despite its widespread adoption,
-its statistical foundations are often treated as a black box.
-
-This article investigates A/B testing from first principles,
-starting with the Bernoulli probability model and maximum
-likelihood estimation, and proceeding to hypothesis testing,
-confidence intervals, and statistical power.
-
-The theoretical results will be examined through Monte Carlo
-simulations implemented in Python. A hypothetical banking
-cashback experiment serves as a practical example connecting
-statistical inference with business decision-making.
 
 ## Introduction
 
-Modern businesses continuously face decisions under uncertainty.
-Should a bank increase its cashback rate? Will a new recommendation
-algorithm improve customer engagement? Does a redesigned interface
-increase conversion?
+A bank can attract more active customers and still lose money on cashback. The extra reward also goes to people who would have made a purchase anyway. Does the offer change conversion? Is the increase large enough to cover the additional cost?
 
-Observational data alone may not provide reliable answers to
-these questions because observed differences can arise from
-confounding factors rather than the intervention itself.
-
-Randomized controlled experiments, commonly known as A/B tests,
-provide a systematic framework for estimating causal effects
-under appropriate experimental assumptions.
-
-However, conducting an A/B test involves considerably more than
-calculating a p-value. A reliable experiment requires a clear
-statistical model, an appropriate estimator, sufficient sample
-size, and a careful interpretation of uncertainty.
-
-### Research objectives
-
-This article addresses the following questions:
-
-1. How can an A/B experiment be formalized mathematically?
-2. How can the treatment effect be estimated?
-3. What statistical properties does the estimator possess?
-4. How can we distinguish a genuine treatment effect from
-   random variation?
-5. How many observations are required for a reliable experiment?
-6. Does statistical significance necessarily imply business value?
-
-The investigation combines mathematical derivations,
-computational experiments, and economic interpretation.
+Random assignment helps separate the effect of the offer from differences in prior spending habits [@kohavi2020]. I first derive the estimator and plan a fixed-sample test. I then examine how often that test rejects, how often three interval methods cover the true effect, and what those intervals imply for a rollout.
 
 ### Business case: a banking cashback experiment
 
@@ -81,6 +55,8 @@ Customers are randomly assigned to one of two groups:
 | A     | 1%            | Control |
 | B     | 3%            | Treatment |
 
+: Randomized offers in the hypothetical experiment.
+
 The primary outcome is whether a customer makes at least
 one purchase within a 30-day observation period.
 
@@ -91,11 +67,15 @@ increase in customer conversion.
 All numerical parameters used in this investigation are
 hypothetical. No proprietary banking data is used.
 
-## Mathematical Foundations
+## Mathematical foundations
+
+The theoretical framework follows standard results
+from mathematical statistics
+[@wasserman2004; @casella2002].
 
 ### Formalizing the experiment
 
-Let us consider two mutually independent random samples:
+Write $n=n_A$ and $m=n_B$ for control and treatment sample sizes. The model comprises two mutually independent samples.
 
 $$
 X_1,\ldots,X_n
@@ -188,8 +168,7 @@ $$
 \end{aligned}
 $$
 
-To obtain the maximum likelihood estimators, we differentiate
-the log-likelihood function:
+The generating probabilities are interior, but we maximize over $[0,1]^2$ so that estimates exist for constant samples. For interior solutions the score equations are
 
 $$
 \frac{\partial\ell}{\partial p_A}
@@ -231,20 +210,11 @@ $$
 }
 $$ {#eq-effect-estimator}
 
-Thus, the difference between observed conversion rates
-is not merely a convenient business metric. It is the
-maximum likelihood estimator of the absolute treatment effect
-under the Bernoulli model.
-
 ### Statistical properties of the estimator
-
-A useful estimator should possess desirable statistical
-properties. We investigate unbiasedness, variance,
-consistency, and asymptotic normality.
 
 #### Unbiasedness
 
-Since
+Dividing the binomial means $np_A$ and $mp_B$ by their respective sample sizes gives
 
 $$
 \mathbb E[\widehat p_A]=p_A,
@@ -252,7 +222,7 @@ $$
 \mathbb E[\widehat p_B]=p_B,
 $$
 
-we obtain
+By linearity,
 
 $$
 \begin{aligned}
@@ -436,6 +406,8 @@ Z=
 }
 $$ {#eq-z-statistic}
 
+The statistic is undefined if both groups are all failures or both are all successes. The implementation records $Z=0$ and a p-value of 1 by convention. These trials count as non-rejections.
+
 Under $H_0$, the Central Limit Theorem and Slutsky's
 theorem imply
 
@@ -467,12 +439,8 @@ of the standard normal distribution.
 ::: {.callout-important}
 ## Interpreting the p-value
 
-A p-value is not the probability that the null hypothesis
-is true. It measures how extreme the observed test statistic
-is relative to its distribution under the null hypothesis.
+Under the null model, the two-sided p-value approximates the probability of observing a statistic at least as large in absolute value as the one obtained. It assigns no probability to the hypothesis itself. Non-rejection can reflect limited power.
 
-Furthermore, failure to reject the null hypothesis does
-not establish the absence of a treatment effect.
 :::
 
 ### Confidence intervals
@@ -536,28 +504,33 @@ samples or conversion probabilities close to zero or one.
 We will investigate these limitations computationally
 in subsequent sections.
 
-### From theory to simulation
-
-The mathematical framework establishes that the difference
-in sample proportions is unbiased, consistent, and
-asymptotically normal under the specified assumptions.
-
-However, asymptotic results describe limiting behavior.
-Real experiments are conducted with finite samples.
-
-The next stage of this investigation will use Monte Carlo
-simulations to examine how accurately these theoretical
-results describe finite-sample behavior.
-$$
+At a boundary the estimated variance can vanish. The Wald endpoints remain defined even when studentization fails. The shaded tails below show the rejection regions under the normal approximation.
 
 ```{python}
 #| label: fig-z-test
 #| fig-cap: "Critical regions of a two-sided Z-test at a 5% significance level."
-#| echo: false
+#| code-summary: "Plot settings and table formatting"
 
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import norm
+from IPython.display import HTML, display
+
+plt.rcParams.update({
+    "axes.prop_cycle": plt.cycler(color=["#0f766e", "#285b94", "#aa4b21"]),
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.titlepad": 12,
+    "font.size": 11,
+})
+
+
+def show_table(frame, caption, digits=4):
+    html = frame.to_html(index=False, border=0, classes="table",
+                         float_format=lambda value: f"{value:,.{digits}f}")
+    opening, rows = html.split(">", 1)
+    display(HTML(f'<div class="table-responsive">{opening}><caption>{caption}</caption>{rows}</div>'))
+
 
 alpha = 0.05
 z_critical = norm.ppf(1 - alpha / 2)
@@ -567,18 +540,18 @@ y = norm.pdf(x)
 
 fig, ax = plt.subplots(figsize=(9, 4.5))
 
-ax.plot(x, y, color="steelblue", linewidth=2)
+ax.plot(x, y, color="#0f766e", linewidth=2)
 
 ax.fill_between(
     x, y,
     where=(np.abs(x) >= z_critical),
-    color="crimson",
+    color="#b13c4b",
     alpha=0.5,
     label="Rejection regions"
 )
 
 for z in [-z_critical, z_critical]:
-    ax.axvline(z, color="crimson", linestyle="--")
+    ax.axvline(z, color="#b13c4b", linestyle="--")
 
 ax.set_xlabel("Z-statistic")
 ax.set_ylabel("Probability density")
@@ -590,7 +563,8 @@ ax.spines[["top", "right"]].set_visible(False)
 plt.tight_layout()
 plt.show()
 ```
-## Experimental Design and Statistical Power
+
+## Experimental design and statistical power
 
 Before conducting an A/B experiment, we need to determine
 the number of observations required to detect a practically
@@ -607,9 +581,22 @@ meaningful treatment effect.
 | Statistical power | 0.80 |
 | Allocation ratio | 1:1 |
 
+: Planning assumptions. One percentage point (pp) equals 0.01 on the probability scale.
+
 ### Sample size determination
 
-Let $\bar p=(p_A+p_B)/2$. Under equal allocation,
+A Type I error rejects a true null. At a specified alternative, a Type II error fails to reject and has probability $\beta$. Power is $1-\beta$ [@cohen1988]. The minimum detectable effect is the design alternative for the target power. Smaller effects can still yield significant results.
+
+For a positive effect and $n=m$, approximate the upper rejection threshold for $\widehat\Delta$ by $z_{1-\alpha/2}\sqrt{2\bar p(1-\bar p)/n}$ with $\bar p=(p_A+p_B)/2$. Under the alternative, use the variance in @eq-effect-variance. Setting the upper-tail rejection probability to $1-\beta$ gives
+
+$$
+\sqrt n\,\Delta \approx z_{1-\alpha/2}\sqrt{2\bar p(1-\bar p)}
++z_{1-\beta}\sqrt{p_A(1-p_A)+p_B(1-p_B)}.
+$$
+
+This approximation replaces the random pooled proportion by its expectation and neglects rejection in the opposite tail.
+
+Rounding up,
 the approximate required sample size per group is
 
 $$
@@ -678,13 +665,13 @@ This is a theoretical planning estimate based on the
 normal approximation. Its actual statistical power will
 be investigated using Monte Carlo simulations.
 
-## Monte Carlo Simulations
+## Monte Carlo simulations
 
-The previous sections established the theoretical properties
-of the treatment effect estimator.
+### Reproducing the experiments
 
-We now investigate these properties empirically through
-repeated independent experiments.
+The article uses Python, NumPy, SciPy, pandas, Matplotlib and Jupyter. Install the site’s pinned dependencies from `requirements.txt` in an activated virtual environment. From the website root, run `quarto render posts/ab-testing/index.qmd --execute --no-cache` with the adjacent `src/` modules in place. The [related research repository](https://github.com/Bauer1/ab-testing-from-first-principles) provides project context.
+
+Standalone experiments restart NumPy’s `default_rng` at seed 42, so results from different sections can share draws. Coverage scenarios use seeds 42 through 45 in code order. The robustness grid and fixed-total study each advance one stream across configurations.
 
 ### Simulation design
 
@@ -720,6 +707,8 @@ The simulation parameters are:
 | True treatment effect | 0.02 |
 | Number of simulations | 10,000 |
 | Random seed | 42 |
+
+: Parameters for the sampling distribution.
 
 ### Empirical properties of the estimator
 
@@ -763,7 +752,7 @@ R = 10_000
 true_effect = p_b - p_a
 
 estimates = simulate_experiments(
-    p_a, p_b, n, n, R
+    p_a, p_b, n, n, R, seed=42
 )
 
 var_theory = theoretical_variance(
@@ -791,7 +780,7 @@ results = pd.DataFrame({
     ]
 })
 
-results
+show_table(results, "Model moments and estimates from 10,000 experiments.", 8)
 ```
 
 ### Sampling distribution
@@ -818,16 +807,16 @@ ax.hist(
     bins=50,
     density=True,
     alpha=0.6,
-    color="steelblue",
+    color="#0f766e",
     label="Monte Carlo distribution"
 )
 
 ax.plot(
     x,
     norm.pdf(x, true_effect, se),
-    color="crimson",
+    color="#b13c4b",
     linewidth=2,
-    label="Theoretical distribution"
+    label="Normal approximation"
 )
 
 ax.axvline(
@@ -857,6 +846,8 @@ standardized = (estimates - true_effect) / se
 fig, ax = plt.subplots(figsize=(6, 6))
 
 probplot(standardized, dist="norm", plot=ax)
+ax.lines[0].set(color="#0f766e", markersize=3)
+ax.lines[1].set(color="#b13c4b")
 
 ax.set_title("Normal Q-Q Plot")
 ax.grid(alpha=0.2)
@@ -909,7 +900,8 @@ type_i_error = simulate_rejection_rate(
     n_a=n,
     n_b=n,
     alpha=alpha,
-    n_simulations=R
+    n_simulations=R,
+    seed=42
 )
 
 print(f"Nominal significance: {alpha:.4f}")
@@ -938,7 +930,7 @@ p_{\mathrm{value}}^{(r)}<\alpha
 \right\}.
 $$
 
-The corresponding Type II error probability is
+The estimated Type II error probability is
 
 $$
 \widehat{\beta}=1-\widehat{\pi}.
@@ -951,7 +943,8 @@ empirical_power = simulate_rejection_rate(
     n_a=n,
     n_b=n,
     alpha=alpha,
-    n_simulations=R
+    n_simulations=R,
+    seed=42
 )
 
 print(f"Target power: {0.80:.4f}")
@@ -975,7 +968,7 @@ $$
 }.
 $$
 
-An approximate 95% confidence interval is therefore
+For rates away from the boundaries, an approximate 95% interval for the simulation probability is
 
 $$
 \widehat{\pi}
@@ -1007,7 +1000,7 @@ for metric, target, estimate in [
         "Upper CI": upper
     })
 
-pd.DataFrame(results).round(4)
+show_table(pd.DataFrame(results), "Rejection probabilities and approximate 95% Monte Carlo intervals.")
 ```
 
 ### Statistical power curves
@@ -1083,24 +1076,1293 @@ plt.show()
 
 ### Results and discussion
 
-The Monte Carlo experiments demonstrate that the
-two-proportion Z-test performs close to its theoretical
-design specifications under the independent Bernoulli model.
+The mean estimated uplift was 0.019991. Its difference from 0.02 was small relative to the Monte Carlo standard error of the mean ($0.007152/\sqrt{10000}\approx0.000072$). The empirical standard deviation was 0.007152, close to the model value of 0.007137.
 
-The empirical Type I error rate was 5.07%, compared
-with the nominal significance level of 5%.
+The pooled test rejected in 5.23% of null trials and 79.88% of alternative trials. The Monte Carlo standard errors were 0.22 and 0.40 pp, respectively. Both targets lie within the corresponding simulation intervals. This agreement concerns the planned design.
 
-The empirical statistical power was 79.56%, compared
-with the target power of 80%.
+## Confidence intervals and bootstrap
 
-Both deviations are consistent with Monte Carlo sampling
-variability, as indicated by the corresponding
-confidence intervals.
+The Wald interval in @eq-confidence-interval uses a symmetric margin around the estimated difference. I compare it with a percentile bootstrap and a score-based interval using the same observations for all three methods.
 
-These results provide numerical evidence supporting
-the normal approximation and the sample size formula
-for the investigated experimental configuration.
+### Nonparametric bootstrap
 
-However, they do not establish that the Z-test maintains
-its nominal properties under all possible sample sizes
-and conversion probabilities.
+The bootstrap [@efron1979; @efron1993] approximates the sampling distribution of a statistic
+by repeatedly resampling from the observed data.
+
+Let the empirical distribution functions of the two
+independent samples be
+
+$$
+\widehat F_A(x)=
+\frac{1}{n}\sum_{i=1}^{n}
+\mathbf{1}\{X_i\leq x\},
+$$
+
+$$
+\widehat F_B(y)=
+\frac{1}{m}\sum_{j=1}^{m}
+\mathbf{1}\{Y_j\leq y\}.
+$$
+
+For each bootstrap replication $b=1,\ldots,B$,
+we independently generate samples with replacement:
+
+$$
+X_1^{*(b)},\ldots,X_n^{*(b)}
+\sim\widehat F_A,
+$$
+
+$$
+Y_1^{*(b)},\ldots,Y_m^{*(b)}
+\sim\widehat F_B.
+$$
+
+The bootstrap treatment effect is calculated as
+
+$$
+\widehat\Delta^{*(b)}
+=
+\widehat p_B^{*(b)}
+-
+\widehat p_A^{*(b)}.
+$$
+
+The percentile bootstrap confidence interval is defined as
+
+$$
+\boxed{
+CI_{\mathrm{Boot}}
+=
+\left[
+Q_{\alpha/2}^{*},
+Q_{1-\alpha/2}^{*}
+\right],
+}
+$$
+
+where $Q_q^{*}$ denotes the empirical $q$-quantile
+of the bootstrap distribution.
+
+For binary observations, resampling from the empirical
+distribution is equivalent to generating binomial counts:
+
+$$
+S_A^*\mid X
+\sim\operatorname{Binomial}(n,\widehat p_A),
+$$
+
+$$
+S_B^*\mid Y
+\sim\operatorname{Binomial}(m,\widehat p_B).
+$$
+
+This equivalence allows us to implement the nonparametric
+bootstrap efficiently without explicitly resampling
+individual binary observations.
+
+### Newcombe confidence interval
+
+An alternative approach constructs confidence intervals
+for the individual proportions by inverting the score test for each arm [@wilson1927]. Solving $n(\widehat p-p)^2\le z^2p(1-p)$ for $p$ gives the roots below.
+
+For a sample proportion $\widehat p$ based on $n$
+observations, the Wilson interval is
+
+$$
+\frac{
+\widehat p+\frac{z^2}{2n}
+\pm
+z\sqrt{
+\frac{\widehat p(1-\widehat p)}{n}
++
+\frac{z^2}{4n^2}
+}
+}{
+1+\frac{z^2}{n}
+},
+$$
+
+where $z=z_{1-\alpha/2}$.
+
+Let $[L_A,U_A]$ and $[L_B,U_B]$ denote the Wilson
+confidence intervals for the control and treatment groups.
+
+Newcombe’s method 10 combines the score intervals without continuity correction [@newcombe1998]. The endpoints for $\Delta=p_B-p_A$ are
+
+$$
+L_\Delta =
+\widehat\Delta-
+\sqrt{
+(\widehat p_B-L_B)^2+
+(U_A-\widehat p_A)^2
+},
+$$
+
+$$
+U_\Delta =
+\widehat\Delta+
+\sqrt{
+(U_B-\widehat p_B)^2+
+(\widehat p_A-L_A)^2
+}.
+$$
+
+Unlike the Wald interval, this construction does not rely
+solely on a symmetric normal approximation around the
+estimated treatment effect.
+
+### Comparing confidence intervals
+
+We first generate a single A/B experiment using the
+previously established experimental configuration.
+
+All three methods use the same counts. The percentile interval uses 10,000 resamples for this single illustration.
+
+```{python}
+import numpy as np
+import pandas as pd
+
+from src.confidence_intervals import (
+    wald_ci,
+    newcombe_ci,
+    bootstrap_ci
+)
+
+rng = np.random.default_rng(42)
+
+p_a = 0.20
+p_b = 0.22
+n = 6510
+
+s_a = rng.binomial(n, p_a)
+s_b = rng.binomial(n, p_b)
+
+delta_hat = s_b / n - s_a / n
+
+intervals = {
+    "Wald": wald_ci(s_a, s_b, n, n),
+    "Newcombe": newcombe_ci(s_a, s_b, n, n),
+    "Bootstrap": bootstrap_ci(
+        s_a, s_b, n, n,
+        n_bootstrap=10_000, seed=42
+    )
+}
+
+ci_results = pd.DataFrame([
+    {
+        "Method": method,
+        "Estimate": delta_hat,
+        "Lower bound": lower,
+        "Upper bound": upper,
+        "Width": upper - lower
+    }
+    for method, (lower, upper) in intervals.items()
+])
+
+show_table(ci_results, "One simulated experiment. Differences are on the probability scale.", 5)
+```
+
+```{python}
+#| label: fig-confidence-intervals
+#| fig-cap: "Comparison of 95% confidence intervals for the treatment effect."
+
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(9, 4))
+
+for i, row in ci_results.iterrows():
+
+    ax.hlines(
+        y=i,
+        xmin=row["Lower bound"] * 100,
+        xmax=row["Upper bound"] * 100,
+        linewidth=3,
+        color="#0f766e"
+    )
+
+    ax.scatter(
+        row["Estimate"] * 100,
+        i,
+        color="#0f766e",
+        s=50,
+        zorder=3
+    )
+
+ax.axvline(
+    (p_b - p_a) * 100,
+    color="#b13c4b",
+    linestyle="--",
+    label="True effect"
+)
+
+ax.axvline(
+    0,
+    color="gray",
+    linestyle=":",
+    label="No effect"
+)
+
+ax.set_yticks(range(len(ci_results)))
+ax.set_yticklabels(ci_results["Method"])
+ax.set_xlabel("Treatment effect (percentage points)")
+ax.set_title("Confidence Interval Comparison")
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
+ax.grid(axis="x", alpha=0.2)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Monte Carlo coverage analysis
+
+To evaluate the finite-sample performance of the three
+confidence interval methods, we consider four scenarios
+with different sample sizes and conversion probabilities.
+
+The empirical coverage probability is estimated as
+
+$$
+\widehat C=
+\frac{1}{R}
+\sum_{r=1}^{R}
+\mathbf{1}\{L_r\leq\Delta\leq U_r\}.
+$$
+
+The average interval width is calculated as
+
+$$
+\overline W=
+\frac{1}{R}
+\sum_{r=1}^{R}(U_r-L_r).
+$$
+
+Each scenario consists of 2,000 independent experiments,
+with 2,000 bootstrap replications per experiment. For the small, moderate and large designs, $p_A=0.20$, $p_B=0.22$ and each arm has 30, 500 or 6,510 observations, respectively. The rare-event design uses 100 observations per arm with probabilities 0.01 and 0.02.
+
+Both endpoints count as covered. The implementation allows eight machine epsilons of absolute rounding error for differences of floating-point proportions. Percentiles use linear interpolation. The Monte Carlo standard error uses the coverage indicator in place of the rejection indicator.
+
+```{python}
+from src.coverage import coverage_experiment
+
+scenarios = [
+    ("Large sample", 0.20, 0.22, 6510),
+    ("Small sample", 0.20, 0.22, 30),
+    ("Rare events", 0.01, 0.02, 100),
+    ("Moderate sample", 0.20, 0.22, 500)
+]
+
+coverage_results = []
+
+for i, (name, p_a, p_b, n) in enumerate(scenarios):
+
+    result = coverage_experiment(
+        p_a=p_a,
+        p_b=p_b,
+        n_a=n,
+        n_b=n,
+        repetitions=2000,
+        n_bootstrap=2000,
+        seed=42 + i
+    )
+
+    result["Scenario"] = name
+    coverage_results.append(result)
+
+coverage_results = pd.concat(
+    coverage_results,
+    ignore_index=True
+)
+
+show_table(coverage_results[
+    [
+        "Scenario",
+        "Method",
+        "Coverage",
+        "Mean width",
+        "MC standard error"
+    ]
+], "Nominal 95% intervals. Widths and simulation errors are on the probability scale.")
+```
+
+```{python}
+#| label: fig-coverage-comparison
+#| fig-cap: "Empirical coverage probabilities across experimental scenarios."
+#| fig-width: 10
+#| fig-height: 5
+
+coverage_pivot = coverage_results.pivot(
+    index="Scenario",
+    columns="Method",
+    values="Coverage"
+)
+
+ax = coverage_pivot.plot(
+    kind="bar",
+    figsize=(10, 5),
+    color=["#64748b", "#0f766e", "#2563eb"]
+)
+
+ax.axhline(
+    0.95,
+    color="#b13c4b",
+    linestyle="--",
+    label="Nominal coverage"
+)
+
+ax.set_ylabel("Empirical coverage probability")
+ax.set_xlabel("")
+ax.set_ylim(0, 1.05)
+ax.set_title("Confidence Interval Coverage")
+ax.grid(axis="y", alpha=0.2)
+
+ax.legend(
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.15),
+    ncol=4,
+    frameon=False
+)
+
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| label: fig-interval-width
+#| fig-cap: "Average confidence interval width across experimental scenarios."
+
+width_pivot = coverage_results.pivot(
+    index="Scenario",
+    columns="Method",
+    values="Mean width"
+) * 100
+
+ax = width_pivot.plot(
+    kind="bar",
+    figsize=(10, 5),
+    color=["#64748b", "#0f766e", "#2563eb"]
+)
+
+ax.set_ylabel("Average interval width (pp)")
+ax.set_xlabel("")
+ax.set_title("Confidence Interval Width")
+ax.grid(axis="y", alpha=0.2)
+
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()
+```
+
+### Results and discussion
+
+At 6,510 observations per arm, coverage ranged from 95.30% to 95.35% and mean widths from 2.79 to 2.80 pp. For fixed interior probabilities, Wilson limits agree with Wald limits to first order. The conditional bootstrap also approaches the same normal approximation as sample sizes and the number of resamples grow.
+
+At 500 observations per arm, coverage ranged from 94.45% to 94.75%. At 30 it ranged from 93.15% to 94.20%, with mean widths near 40 pp. Small differences between methods are difficult to interpret with marginal Monte Carlo standard errors around 0.5 pp. A formal comparison would use paired coverage indicators.
+
+#### Rare events
+
+Wald and percentile coverage both fell to 85.95% (MC SE 0.78 pp). Newcombe covered 99.15% (MC SE 0.21 pp), conservative relative to 95%. Its mean width was 9.67 pp, compared with 6.38 pp for Wald and 6.23 pp for the bootstrap.
+
+For the control group,
+
+$$
+P(S_A=0)=(1-p_A)^{n_A}
+=0.99^{100}\approx0.366.
+$$
+
+For the treatment group,
+
+$$
+P(S_B=0)=(1-p_B)^{n_B}
+=0.98^{100}\approx0.133.
+$$
+
+By independence,
+
+$$
+P(S_A=0,S_B=0)\approx0.04854.
+$$
+
+When both observed success counts are zero, the Wald
+and percentile bootstrap confidence intervals collapse
+to the degenerate interval
+
+$$
+CI=[0,0].
+$$
+
+Consequently, neither interval contains the true
+treatment effect of 0.01.
+
+The Newcombe interval avoids this particular degeneracy
+through its use of Wilson score intervals.
+
+Even one arm with no successes contributes no bootstrap variation. Increasing the number of draws reduces quantile noise but cannot introduce successes missing from the empirical distribution. Percentile limits also inherit discreteness and can misrepresent asymmetric tails. Joint zeros account for about 4.85 pp of noncoverage, so they explain only part of the 14.05% miss rate. The score interval retains a positive upper limit for an all-zero arm. Its conservative behavior here is specific to this design.
+
+## Robustness analysis
+
+The same rejection indicator estimates two different quantities. Under $p_B=p_A$ its mean estimates the actual Type I error at that baseline. Under $p_B=p_A+0.02$ it estimates power. Calibration error is the null rejection rate minus $\alpha$. Positive differences indicate liberal behavior and negative differences indicate conservative behavior, subject to simulation noise.
+
+I cross four baselines (1%, 5%, 20%, 50%), five control sizes (30, 100, 500, 1,000, 6,510), three ratios $r=n_B/n_A$ (1, 2, 4) and three significance levels (1%, 5%, 10%). Increasing the ratio holds the control size fixed and adds treatment observations. Each of the 180 configurations uses 10,000 trials under each hypothesis, or 3.6 million experiments in total.
+
+### Monte Carlo experiment
+
+```{python}
+from src.robustness import robustness_experiment
+
+robustness_results = robustness_experiment(seed=42, repetitions=10_000)
+
+print(
+    "Experimental configurations:",
+    len(robustness_results)
+)
+
+print(
+    "Total simulated experiments:",
+    len(robustness_results) * 10_000 * 2
+)
+
+ranges = robustness_results.groupby("Alpha")["Type I error"].agg(["min", "max"])
+show_table(ranges.reset_index(), "Range of null rejection rates across 60 designs per level.")
+```
+
+### Type I error calibration
+
+```{python}
+#| label: fig-type1-heatmap
+#| fig-cap: "Null rejection probabilities for balanced groups at a nominal 5%. Blue indicates conservative estimates and red indicates liberal estimates."
+#| fig-width: 9
+#| fig-height: 5
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from matplotlib.colors import TwoSlopeNorm
+
+balanced = robustness_results[
+    (robustness_results["Allocation ratio"] == 1)
+    & (robustness_results["Alpha"] == 0.05)
+]
+
+type1_matrix = balanced.pivot(
+    index="Baseline",
+    columns="Control size",
+    values="Type I error"
+)
+
+values = type1_matrix.to_numpy()
+
+limit = max(
+    0.01,
+    np.abs(values - 0.05).max()
+)
+
+fig, ax = plt.subplots()
+
+im = ax.imshow(
+    values,
+    cmap="RdBu_r",
+    norm=TwoSlopeNorm(
+        vmin=0.05 - limit,
+        vcenter=0.05,
+        vmax=0.05 + limit
+    ),
+    aspect="auto"
+)
+
+for i in range(values.shape[0]):
+    for j in range(values.shape[1]):
+        ax.text(
+            j, i,
+            f"{values[i, j]:.4f}",
+            ha="center",
+            va="center",
+            color="white" if abs(values[i, j] - .05) > .55 * limit else "black"
+        )
+
+ax.set_xticks(
+    range(len(type1_matrix.columns)),
+    type1_matrix.columns
+)
+
+ax.set_yticks(
+    range(len(type1_matrix.index)),
+    type1_matrix.index
+)
+
+ax.set_xlabel("Sample size per group")
+ax.set_ylabel("Baseline conversion")
+ax.set_title("Empirical Type I Error")
+
+fig.colorbar(
+    im,
+    ax=ax,
+    label="Type I error"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Statistical power across scenarios
+
+```{python}
+#| label: fig-power-heatmap
+#| fig-cap: "Power for a 2 pp increase with equal group sizes and a two-sided 5% test. Values are proportions."
+#| fig-width: 9
+#| fig-height: 5
+
+power_matrix = balanced.pivot(
+    index="Baseline",
+    columns="Control size",
+    values="Power"
+)
+
+values = power_matrix.to_numpy()
+
+fig, ax = plt.subplots()
+
+im = ax.imshow(
+    values,
+    cmap="viridis",
+    vmin=0,
+    vmax=1,
+    aspect="auto"
+)
+
+for i in range(values.shape[0]):
+    for j in range(values.shape[1]):
+        ax.text(
+            j, i,
+            f"{values[i, j]:.4f}",
+            ha="center",
+            va="center",
+            color=(
+                "white"
+                if values[i, j] < 0.5
+                else "black"
+            )
+        )
+
+ax.set_xticks(
+    range(len(power_matrix.columns)),
+    power_matrix.columns
+)
+
+ax.set_yticks(
+    range(len(power_matrix.index)),
+    power_matrix.index
+)
+
+ax.set_xlabel("Sample size per group")
+ax.set_ylabel("Baseline conversion")
+ax.set_title("Empirical Statistical Power")
+
+fig.colorbar(im, ax=ax, label="Power")
+
+plt.tight_layout()
+plt.show()
+```
+
+### Results and discussion
+
+At a 1% baseline and 30 observations per arm, @fig-type1-heatmap shows just two false positives in 10,000 trials (0.02%, MC SE 0.014 pp). Each group expects only 0.3 successes. The discrete counts allow few rejection patterns. At 100 observations per arm the rate was 1.22%, rising to 4.84% at 1,000. At a 20% baseline, all five estimates lay between 4.98% and 5.33%. Near 5% the MC SE is 0.22 pp, so small deviations are unsurprising.
+
+Unequal allocation can reverse the direction of the error. At the same 1% baseline and 30 controls, increasing treatment size to 120 produced a 9.04% null rejection rate (MC SE 0.29 pp), 4.04 pp above nominal. A lone success in the smaller control arm gives $|Z|\approx2.01$ and triggers rejection, whereas a lone treatment success does not. This asymmetry also helps explain the low power of 0.89% for positive uplift in this cell.
+
+At nominal 1%, observed null rates spanned 0% to 1.34%. At nominal 10%, they ranged from 0.51% to 11.19%. These extrema summarize many comparisons. A zero count gives a zero plug-in MC SE, but an event with probability about $3/10000$ could still go unobserved with roughly 5% probability.
+
+In @fig-power-heatmap, power at a 1% baseline rose from 0.83% at 30 observations per arm to 63.62% at 500 and 91.46% at 1,000. All 10,000 trials rejected at 6,510. At that size the other baselines yielded 99.72%, 80.16% and 64.27%, respectively. The same absolute effect represents a smaller standardized difference as Bernoulli variance approaches its maximum near 50%. The last two rates have MC SEs of about 0.40 and 0.48 pp. Comparisons in sparse cells also reflect differences in actual test size.
+
+With 6,510 controls, a 20% baseline and a 5% test, power increased from 80.16% to 90.27% to 94.16% as $r$ rose from 1 to 2 to 4. Total enrollment increased from 13,020 to 32,550. A fixed recruitment budget poses a different question.
+
+### Allocation at fixed total enrollment
+
+To isolate the effect of group allocation, we conduct
+an additional experiment with a fixed total sample size.
+
+Let
+
+$$
+N=n_A+n_B,
+\qquad
+r=\frac{n_B}{n_A}.
+$$
+
+Then, ignoring integer rounding,
+
+$$
+n_A=\frac{N}{1+r},
+\qquad
+n_B=\frac{Nr}{1+r}.
+$$
+
+This design allows us to compare allocation strategies
+without confounding their effects with changes in
+the total sample size.
+
+```{python}
+from src.hypothesis_testing import (
+    two_proportion_z_test
+)
+
+rng = np.random.default_rng(42)
+
+total_n = 13_020
+p_a = 0.20
+p_b = 0.22
+repetitions = 10_000
+
+allocation_results = []
+
+for ratio in [0.25, 0.5, 1, 2, 4]:
+
+    n_a = int(total_n / (1 + ratio))
+    n_b = total_n - n_a
+
+    s_a = rng.binomial(
+        n_a, p_a, repetitions
+    )
+
+    s_b = rng.binomial(
+        n_b, p_b, repetitions
+    )
+
+    _, pvalues = two_proportion_z_test(
+        s_a, s_b, n_a, n_b
+    )
+
+    allocation_results.append({
+        "Allocation ratio": ratio,
+        "Control size": n_a,
+        "Treatment size": n_b,
+        "Power": np.mean(pvalues < 0.05)
+    })
+
+allocation_results = pd.DataFrame(
+    allocation_results
+)
+
+power_rates = allocation_results["Power"]
+allocation_results["MC SE"] = np.sqrt(power_rates * (1 - power_rates) / repetitions)
+show_table(allocation_results, "Power at fixed enrollment, with ratio defined as treatment size divided by control size.")
+```
+
+```{python}
+#| label: fig-allocation-power
+#| fig-cap: "Statistical power under unequal allocation with a fixed total sample size."
+#| fig-width: 8
+#| fig-height: 4.5
+
+fig, ax = plt.subplots()
+
+ax.plot(
+    allocation_results["Allocation ratio"],
+    allocation_results["Power"],
+    marker="o",
+    linewidth=2,
+    color="#0f766e"
+)
+
+ax.axhline(
+    0.8,
+    color="#b13c4b",
+    linestyle="--",
+    label="Target power"
+)
+
+ax.axvline(
+    1,
+    color="gray",
+    linestyle=":",
+    label="Balanced allocation"
+)
+
+ax.set_xscale("log", base=2)
+
+ax.set_xticks(
+    [0.25, 0.5, 1, 2, 4],
+    ["4:1", "2:1", "1:1", "1:2", "1:4"]
+)
+
+ax.set_xlabel("Control : Treatment")
+ax.set_ylabel("Statistical power")
+ax.set_ylim(0, 1.05)
+ax.set_title("Effect of Group Allocation")
+ax.grid(alpha=0.2)
+ax.legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+#### Why near balance works
+
+With 13,020 observations, the balanced design had the highest estimated power among the five splits (80.52%). The 1:4 control-to-treatment split yielded 60.60%, a drop of 19.92 pp. Individual MC SEs ranged from 0.40 to 0.49 pp. The 79.88%, 80.16% and 80.52% estimates for the same balanced design use different positions in the random streams. Their spread is compatible with simulation noise.
+
+Let
+
+$$
+\sigma_A^2=p_A(1-p_A),
+\qquad
+\sigma_B^2=p_B(1-p_B).
+$$
+
+Under the constraint
+
+$$
+n_A+n_B=N,
+$$
+
+the variance minimization problem becomes
+
+$$
+\min_{0<n_A<N}
+\left(
+\frac{\sigma_A^2}{n_A}
++
+\frac{\sigma_B^2}{N-n_A}
+\right).
+$$
+
+Differentiating with respect to $n_A$ yields
+
+$$
+-\frac{\sigma_A^2}{n_A^2}
++
+\frac{\sigma_B^2}{(N-n_A)^2}
+=0.
+$$
+
+Consequently, the variance-minimizing allocation
+satisfies
+
+$$
+\boxed{
+\frac{n_B}{n_A}
+=
+\frac{\sigma_B}{\sigma_A}
+}.
+$$
+
+The positive second derivative ensures that
+this stationary point is a global minimum.
+
+For the considered experimental configuration,
+
+$$
+\frac{n_B}{n_A}
+=
+\sqrt{
+\frac{0.22(1-0.22)}
+{0.20(1-0.20)}
+}
+\approx1.0356.
+$$
+
+The continuous optimum is close to balance because the two standard deviations are similar. This calculation minimizes variance at the assumed alternative with equal observation costs. Exact rejection probabilities also depend on the random pooled denominator and discrete rejection boundaries. The five simulated splits cannot identify an exact power optimum.
+
+## Business impact analysis
+
+A bank needs to recover the incremental cost of cashback. The model below treats the cost of rewarding existing purchasers as part of the campaign cost. All amounts are illustrative assumptions for the same decision horizon.
+
+### Economic model
+
+Let
+
+- $N$ now denote the rollout population, distinct from trial enrollment,
+- $M$ denote the incremental contribution margin
+  per additional active customer, before incremental
+  campaign costs;
+- $C$ denote the incremental campaign cost;
+- $\Delta=p_B-p_A$ denote the treatment effect.
+
+The expected incremental number of active customers is
+
+$$
+N_{\mathrm{incremental}}=N\Delta.
+$$
+
+The incremental contribution margin is
+
+$$
+G(\Delta)=NM\Delta.
+$$
+
+Therefore, the incremental profit is
+
+$$
+\boxed{
+\Pi(\Delta)=NM\Delta-C.
+}
+$$
+
+The incremental return on investment is defined as
+
+$$
+ROI(\Delta)=
+\frac{NM\Delta-C}{C}.
+$$
+
+### Break-even treatment effect
+
+The campaign becomes profitable when
+
+$$
+NM\Delta-C>0.
+$$
+
+Solving this inequality yields
+
+$$
+\boxed{
+\Delta_{\mathrm{BE}}=\frac{C}{NM}.
+}
+$$
+
+The break-even treatment effect represents the minimum
+absolute conversion uplift required to recover the
+incremental campaign cost.
+
+For the hypothetical banking scenario, we assume
+
+$$
+N=100\,000,\qquad
+M=3\,000,\qquad
+C=4\,000\,000.
+$$
+
+Consequently,
+
+$$
+\Delta_{\mathrm{BE}}
+=
+\frac{4\,000\,000}
+{100\,000\cdot3\,000}
+\approx0.01333.
+$$
+
+Thus, the campaign requires an absolute conversion
+uplift exceeding approximately 1.33 percentage points
+to generate positive incremental profit.
+
+These economic parameters are illustrative assumptions
+rather than observed banking data.
+
+### Expected economic impact
+
+```{python}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from src.business_impact import (
+    incremental_customers,
+    incremental_profit,
+    incremental_roi,
+    break_even_effect,
+    profit_confidence_interval
+)
+
+population = 100_000
+margin = 3_000
+cost = 4_000_000
+
+true_delta = 0.02
+
+break_even = break_even_effect(
+    population, margin, cost
+)
+
+economic_results = pd.DataFrame({
+    "Metric": [
+        "Absolute uplift (pp)",
+        "Incremental customers",
+        "Incremental contribution (KZT)",
+        "Incremental campaign cost (KZT)",
+        "Incremental profit (KZT)",
+        "ROI (%)",
+        "Break-even uplift (pp)"
+    ],
+    "Value": [
+        true_delta * 100,
+        incremental_customers(
+            true_delta, population
+        ),
+        population * margin * true_delta,
+        cost,
+        incremental_profit(
+            true_delta, population, margin, cost
+        ),
+        incremental_roi(
+            true_delta, population, margin, cost
+        ) * 100,
+        break_even * 100
+    ]
+})
+
+show_table(economic_results, "Expected rollout impact at 2 pp uplift.", 2)
+```
+
+The assumed uplift adds 2,000 active customers and 6 million KZT of contribution. After the 4 million KZT cost, expected incremental profit is 2 million KZT and ROI is 50%. Each additional percentage point of uplift changes profit by 3 million KZT.
+
+### Profitability sensitivity analysis
+
+```{python}
+#| label: fig-profit-sensitivity
+#| fig-cap: "Incremental campaign profit as a function of the treatment effect."
+#| fig-width: 9
+#| fig-height: 5
+
+effects = np.linspace(-0.01, 0.05, 300)
+
+profits = incremental_profit(
+    effects, population, margin, cost
+) / 1_000_000
+
+fig, ax = plt.subplots()
+
+ax.plot(
+    effects * 100,
+    profits,
+    color="#0f766e",
+    linewidth=2.5,
+    label="Incremental profit"
+)
+
+ax.axhline(
+    0,
+    color="gray",
+    linestyle="--"
+)
+
+ax.axvline(
+    break_even * 100,
+    color="#b13c4b",
+    linestyle="--",
+    label="Break-even effect"
+)
+
+ax.fill_between(
+    effects * 100,
+    profits,
+    0,
+    where=(profits < 0),
+    color="#b13c4b",
+    alpha=0.12
+)
+
+ax.fill_between(
+    effects * 100,
+    profits,
+    0,
+    where=(profits >= 0),
+    color="#0f766e",
+    alpha=0.12
+)
+
+ax.scatter(
+    true_delta * 100,
+    incremental_profit(
+        true_delta, population, margin, cost
+    ) / 1_000_000,
+    color="#0f766e",
+    s=70,
+    zorder=5,
+    label="Assumed treatment effect"
+)
+
+ax.set_xlabel("Absolute treatment effect (pp)")
+ax.set_ylabel("Incremental profit (million KZT)")
+ax.set_title("Treatment Effect and Profitability")
+ax.grid(alpha=0.2)
+
+ax.legend(
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.15),
+    ncol=3,
+    frameon=False
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Uncertainty-aware business decisions
+
+Since the treatment effect is estimated from finite
+samples, the estimated economic impact is also uncertain.
+
+Let $[L_\Delta,U_\Delta]$ denote a confidence interval
+for the treatment effect.
+
+Under fixed economic assumptions, the corresponding
+profit confidence interval is
+
+$$
+CI_\Pi=
+[NML_\Delta-C,\ NMU_\Delta-C].
+$$
+
+Because $NM>0$, the transformation preserves coverage for expected profit conditional on the economic inputs. This interval excludes uncertainty in those inputs and future transaction noise. I use a two-sided 95% Newcombe interval and classify outcomes as follows.
+
+- Evidence of profitability if the lower bound is positive.
+- Evidence of unprofitability if the upper bound is negative.
+- Inconclusive evidence otherwise.
+
+The lower endpoint must exceed break-even on the effect scale. A central 95% interval allocates nominally 2.5% to each tail. A prespecified one-sided 5% test of $H_0:\Delta\le\Delta_{\mathrm{BE}}$ against $H_1:\Delta>\Delta_{\mathrm{BE}}$ would instead use a one-sided 95% lower bound. Newcombe coverage is approximate, so the actual tail rates can differ from their targets.
+
+```{python}
+from src.confidence_intervals import newcombe_ci
+
+rng = np.random.default_rng(42)
+
+n_a = 6510
+n_b = 6510
+
+s_a = rng.binomial(n_a, 0.20)
+s_b = rng.binomial(n_b, 0.22)
+
+estimated_delta = s_b / n_b - s_a / n_a
+
+lower, upper = newcombe_ci(
+    s_a, s_b, n_a, n_b
+)
+
+estimated_profit = incremental_profit(
+    estimated_delta,
+    population,
+    margin,
+    cost
+)
+
+profit_lower, profit_upper = (
+    profit_confidence_interval(
+        lower,
+        upper,
+        population,
+        margin,
+        cost
+    )
+)
+
+if profit_lower > 0:
+    decision = "Evidence of profitability"
+elif profit_upper < 0:
+    decision = "Evidence of unprofitability"
+else:
+    decision = "Inconclusive"
+
+decision_results = pd.DataFrame({
+    "Metric": [
+        "Estimated uplift (pp)",
+        "Lower uplift bound (pp)",
+        "Upper uplift bound (pp)",
+        "Estimated profit (KZT)",
+        "Lower profit bound (KZT)",
+        "Upper profit bound (KZT)"
+    ],
+    "Value": [
+        estimated_delta * 100,
+        lower * 100,
+        upper * 100,
+        estimated_profit,
+        profit_lower,
+        profit_upper
+    ]
+})
+
+show_table(decision_results, "One simulated experiment with two-sided 95% Newcombe limits.", 2)
+
+print("Business decision:", decision)
+```
+
+The single simulated draw suggests a loss of 1.24 million KZT. Its interval spans a loss of 5.41 million to a gain of 2.93 million KZT, leaving the decision open.
+
+### Monte Carlo analysis of business decisions
+
+```{python}
+from src.hypothesis_testing import (
+    two_proportion_z_test
+)
+
+rng = np.random.default_rng(42)
+
+repetitions = 10_000
+
+s_a = rng.binomial(
+    n_a, 0.20, repetitions
+)
+
+s_b = rng.binomial(
+    n_b, 0.22, repetitions
+)
+
+delta_estimates = s_b / n_b - s_a / n_a
+
+_, pvalues = two_proportion_z_test(
+    s_a, s_b, n_a, n_b
+)
+
+lower, upper = newcombe_ci(
+    s_a, s_b, n_a, n_b
+)
+
+profit_lower, profit_upper = (
+    profit_confidence_interval(
+        lower,
+        upper,
+        population,
+        margin,
+        cost
+    )
+)
+
+significant = (
+    (pvalues < 0.05)
+    & (delta_estimates > 0)
+)
+
+profitable = profit_lower > 0
+
+unprofitable = profit_upper < 0
+
+inconclusive = (
+    ~profitable & ~unprofitable
+)
+
+business_simulation = pd.DataFrame({
+    "Outcome": [
+        "Statistically significant positive uplift",
+        "Evidence of profitability",
+        "Evidence of unprofitability",
+        "Inconclusive profitability",
+        "Significant uplift but inconclusive profitability"
+    ],
+    "Probability": [
+        significant.mean(),
+        profitable.mean(),
+        unprofitable.mean(),
+        inconclusive.mean(),
+        (significant & inconclusive).mean()
+    ]
+})
+
+rates = business_simulation["Probability"]
+business_simulation["MC SE"] = np.sqrt(rates * (1 - rates) / repetitions)
+show_table(business_simulation, "Decision frequencies over 10,000 experiments. Only the three profit classifications are mutually exclusive.")
+conditional = inconclusive[significant].mean() if significant.any() else np.nan
+print(f"Inconclusive given significant positive uplift: {conditional:.2%}")
+```
+
+### Results and discussion
+
+Of 10,000 trials, 7,988 detected positive uplift at the two-sided 5% level. The profit interval lay entirely above zero in 1,490 trials and entirely below zero in 18. It crossed or touched zero in 8,492 trials, including 6,498 with significant positive uplift. The 18 negative classifications occurred despite positive expected profit under the assumed model.
+
+Conditional on detecting a statistically significant
+positive treatment effect, the probability of
+inconclusive profitability is estimated as
+
+$$
+\widehat P(I\mid S)
+=
+\frac{6498}{7988}
+\approx0.8135.
+$$
+
+Among trials with significant positive uplift ($S$), 81.35% had inconclusive profitability ($I$), with a conditional MC SE of about 0.44 pp. This frequency describes repeated decisions under a fixed positive effect. The effect itself does not vary across these trials.
+
+The conventional test compares uplift with zero, while the economic rule compares the lower bound with break-even.
+
+In our scenario,
+
+$$
+\Delta=0.02,
+\qquad
+\Delta_{\mathrm{BE}}\approx0.01333.
+$$
+
+Consequently, the distance between the true effect
+and the economic threshold is only
+
+$$
+\Delta-\Delta_{\mathrm{BE}}
+\approx0.00667.
+$$
+
+Detecting this smaller difference requires
+substantially greater statistical precision.
+
+These findings suggest that experimental sample
+sizes should be designed around economically
+meaningful thresholds rather than statistical
+significance alone.
+
+```{python}
+#| label: fig-business-decisions
+#| fig-cap: "Decision frequencies under 2 pp true uplift. The final bar is a subset of the first."
+#| fig-width: 9
+#| fig-height: 4.5
+
+fig, ax = plt.subplots()
+
+labels = [
+    "Significant positive uplift",
+    "Evidence of profitability",
+    "Significant uplift,\nprofit inconclusive"
+]
+
+probabilities = [
+    significant.mean(),
+    profitable.mean(),
+    (significant & inconclusive).mean()
+]
+
+bars = ax.barh(
+    labels,
+    np.array(probabilities) * 100,
+    color=["#0f766e", "#2563eb", "#d97706"],
+    height=0.55
+)
+
+ax.bar_label(
+    bars,
+    fmt="%.2f%%",
+    padding=5,
+    fontsize=11
+)
+
+ax.set_xlim(0, 100)
+ax.set_xlabel("Percentage of simulated experiments")
+ax.set_title(
+    "Simulated decisions",
+    fontweight="bold"
+)
+
+ax.invert_yaxis()
+ax.grid(axis="x", alpha=0.2)
+ax.set_axisbelow(True)
+
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Conclusion
+
+At 6,510 customers per arm, the design met its approximate power target for detecting a two-point uplift. Yet it established positive expected profit in only 14.90% of trials. For a rollout decision the relevant gap is the 0.67 pp above break-even. A bank using this decision rule should plan enrollment against the probability of clearing that threshold.
+
+The simulation also shows why the baseline and allocation belong in that calculation. With few expected successes, the same nominal test could be conservative or liberal. In the rare-event coverage experiment, the score-based interval avoided collapse but was wider and covered more often than the nominal target.
+
+## Limitations and future research
+
+The model assumes independent customers, complete follow-up, a fixed stopping rule and one binary outcome. Repeated monitoring, interference between customers and multiple decision metrics would require separate calibration. The grid samples a finite set of designs, and both Monte Carlo sampling and finite bootstrap resampling add uncertainty.
+
+The economic calculation assumes a transferable conversion effect, constant incremental margin and fixed cost. Actual cashback spending could depend on transaction volume, including purchases by existing active customers. A follow-up study could model spending jointly with conversion, vary the margin and cost assumptions, and choose enrollment to achieve a prespecified probability of establishing profitability.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

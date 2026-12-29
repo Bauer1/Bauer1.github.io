@@ -11,4 +11,7 @@ How many observations does a controlled experiment need to detect a meaningful c
 **Tools** · Python, NumPy, SciPy, Pandas, Matplotlib
 
 [<i class="bi bi-github"></i> Repository](https://github.com/Bauer1/ab-testing-from-first-principles){.btn .btn-primary}
+
+<!-- Restore after draft approval
 [Read article <i class="bi bi-arrow-right"></i>](posts/ab-testing/index.qmd){.btn .btn-outline-secondary}
+-->
