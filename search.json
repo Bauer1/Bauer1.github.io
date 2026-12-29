@@ -1,38 +1,31 @@
 [
   {
-    "objectID": "projects.html",
-    "href": "projects.html",
-    "title": "Projects",
-    "section": "",
-    "text": "A/B Testing from First Principles\nA mathematical and computational investigation of controlled experiments, statistical inference, Monte Carlo simulations, and business decision-making.\nTechnologies: Python, NumPy, SciPy, Pandas, Matplotlib.\nSource code"
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Bauyrzhan Zhumabay",
-    "section": "",
-    "text": "I am a final-year undergraduate student in Fundamental Mathematics with a strong interest in mathematical statistics, data science, and machine learning.\nThis website is a collection of my research notes, computational experiments, and independent projects.\nMy approach is to connect mathematical theory with practical implementation and real-world applications.\nExplore articles View projects"
-  },
-  {
-    "objectID": "index.html#welcome",
-    "href": "index.html#welcome",
-    "title": "Bauyrzhan Zhumabay",
-    "section": "",
-    "text": "I am a final-year undergraduate student in Fundamental Mathematics with a strong interest in mathematical statistics, data science, and machine learning.\nThis website is a collection of my research notes, computational experiments, and independent projects.\nMy approach is to connect mathematical theory with practical implementation and real-world applications.\nExplore articles View projects"
-  },
-  {
     "objectID": "index.html#research-interests",
     "href": "index.html#research-interests",
     "title": "Bauyrzhan Zhumabay",
     "section": "Research interests",
-    "text": "Research interests\n\nMathematical Statistics\nStatistical Learning\nNumerical Methods\nOptimization\nMachine Learning\nExperimental Design and Causal Inference"
+    "text": "Research interests\n\n\nMathematical Statistics\nMachine Learning\nStatistical Learning\nOptimization\nNumerical Methods\nExperimental Design\nScientific Computing"
   },
   {
-    "objectID": "index.html#latest-articles",
-    "href": "index.html#latest-articles",
+    "objectID": "index.html#featured-research",
+    "href": "index.html#featured-research",
     "title": "Bauyrzhan Zhumabay",
-    "section": "Latest articles",
-    "text": "Latest articles"
+    "section": "Featured research",
+    "text": "Featured research\n\n\n\n\n\n\n\n\n\n\nA/B Testing: From Mathematical Theory to Business Decisions\n\n\n\nStatistics\n\nMathematics\n\nData Science\n\nA/B Testing\n\nPython\n\n\n\n\nHow large should a cashback experiment be? I use probability models and Monte Carlo simulations to study sample size, statistical power, and uncertainty in A/B tests.\n\n\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "index.html#recent-publications",
+    "href": "index.html#recent-publications",
+    "title": "Bauyrzhan Zhumabay",
+    "section": "Recent publications",
+    "text": "Recent publications\n\n\n\n\n\n\nDate\n\n\n\nTitle\n\n\n\n\n\n\n\n\nDec 29, 2026\n\n\nA/B Testing: From Mathematical Theory to Business Decisions\n\n\n\n\n\n\nNo matching items\n\nAll articles"
+  },
+  {
+    "objectID": "articles.html",
+    "href": "articles.html",
+    "title": "Articles",
+    "section": "",
+    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\n\n\n\n\n\nA/B Testing: From Mathematical Theory to Business Decisions\n\n\n\nStatistics\n\nMathematics\n\nData Science\n\nA/B Testing\n\nPython\n\n\n\n\nHow large should a cashback experiment be? I use probability models and Monte Carlo simulations to study sample size, statistical power, and uncertainty in A/B tests.\n\n\n\n\n\n\nDec 29, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/ab-testing/index.html",
@@ -84,18 +77,25 @@
     "text": "I am a final-year undergraduate student in Fundamental Mathematics, interested in the intersection of mathematics, statistics, and computer science.\nMy academic background includes mathematical analysis, linear algebra, probability theory, mathematical statistics, differential equations, and numerical methods.\nMy professional interests lie in applying mathematical and computational methods to real-world problems, particularly in data science and machine learning."
   },
   {
-    "objectID": "about.html#biography",
-    "href": "about.html#biography",
+    "objectID": "about.html#bauyrzhan-zhumabay",
+    "href": "about.html#bauyrzhan-zhumabay",
     "title": "About Me",
     "section": "",
     "text": "I am a final-year undergraduate student in Fundamental Mathematics, interested in the intersection of mathematics, statistics, and computer science.\nMy academic background includes mathematical analysis, linear algebra, probability theory, mathematical statistics, differential equations, and numerical methods.\nMy professional interests lie in applying mathematical and computational methods to real-world problems, particularly in data science and machine learning."
+  },
+  {
+    "objectID": "about.html#research-interests",
+    "href": "about.html#research-interests",
+    "title": "About Me",
+    "section": "Research interests",
+    "text": "Research interests\nI study mathematical statistics, statistical learning, and machine learning. I am especially interested in how experimental design shapes the conclusions we can draw from data, and how optimization and numerical methods make statistical models practical to compute."
   },
   {
     "objectID": "about.html#research-experience",
     "href": "about.html#research-experience",
     "title": "About Me",
     "section": "Research experience",
-    "text": "Research experience\nMy experience includes mathematical modeling, numerical computation, statistical analysis, and data visualization.\nI use Python for scientific computing, statistical analysis, and automation, and C++ for performance-critical numerical computations."
+    "text": "Research experience\nMy experience includes mathematical modeling, numerical computation, statistical analysis, and data visualization.\nI use Python for scientific computing, statistical analysis, and automation, and C++ for performance-critical numerical computations.\nIn A/B Testing from First Principles, I use Monte Carlo simulations to compare the observed behavior of hypothesis tests with theoretical predictions."
   },
   {
     "objectID": "about.html#education",
@@ -119,10 +119,17 @@
     "text": "Research philosophy\nI believe that effective data science requires both a rigorous understanding of mathematical foundations and the ability to translate theoretical results into reproducible computational experiments."
   },
   {
-    "objectID": "articles.html",
-    "href": "articles.html",
-    "title": "Articles",
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
     "section": "",
-    "text": "Articles on mathematics, statistical inference, machine learning, and scientific computing.\n\n\n\n\n\n\n   \n    \n    \n      Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\n\n\n\n\n\nA/B Testing: From Mathematical Theory to Business Decisions\n\n\n\nStatistics\n\nMathematics\n\nData Science\n\nA/B Testing\n\nPython\n\n\n\n\n\n\n\n\n\n\n\nDec 29, 2026\n\n\n\n\n\nNo matching items"
+    "text": "How many observations does a controlled experiment need to detect a meaningful change in conversion rates? I explore this question using a hypothetical bank cashback offer. The project connects statistical inference and Monte Carlo simulations with business decisions.\nTools · Python, NumPy, SciPy, Pandas, Matplotlib\n Repository Read article"
+  },
+  {
+    "objectID": "projects.html#ab-testing-from-first-principles",
+    "href": "projects.html#ab-testing-from-first-principles",
+    "title": "Projects",
+    "section": "",
+    "text": "How many observations does a controlled experiment need to detect a meaningful change in conversion rates? I explore this question using a hypothetical bank cashback offer. The project connects statistical inference and Monte Carlo simulations with business decisions.\nTools · Python, NumPy, SciPy, Pandas, Matplotlib\n Repository Read article"
   }
 ]

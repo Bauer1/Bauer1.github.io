@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://bauer1.github.io/projects.html</loc>
-    <lastmod>2026-12-29T18:35:50.360Z</lastmod>
-  </url>
-  <url>
     <loc>https://bauer1.github.io/index.html</loc>
-    <lastmod>2026-12-29T18:34:23.825Z</lastmod>
-  </url>
-  <url>
-    <loc>https://bauer1.github.io/posts/ab-testing/index.html</loc>
-    <lastmod>2026-12-29T18:24:37.648Z</lastmod>
-  </url>
-  <url>
-    <loc>https://bauer1.github.io/about.html</loc>
-    <lastmod>2026-12-29T18:34:46.959Z</lastmod>
+    <lastmod>2026-12-29T18:50:41.962Z</lastmod>
   </url>
   <url>
     <loc>https://bauer1.github.io/articles.html</loc>
-    <lastmod>2026-12-29T18:35:22.140Z</lastmod>
+    <lastmod>2026-12-29T18:47:22.346Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bauer1.github.io/posts/ab-testing/index.html</loc>
+    <lastmod>2026-12-29T18:47:22.345Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bauer1.github.io/about.html</loc>
+    <lastmod>2026-12-29T18:47:22.346Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bauer1.github.io/projects.html</loc>
+    <lastmod>2026-12-29T18:47:36.547Z</lastmod>
   </url>
 </urlset>
