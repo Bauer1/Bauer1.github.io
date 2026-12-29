@@ -9,6 +9,7 @@ website:
   navbar:
     background: "#142332"
     foreground: "#ffffff"
+    pinned: true
 
     left:
       - href: index.qmd
@@ -20,7 +21,7 @@ website:
       - href: about.qmd
         text: About
 
-    right:
+    tools:
       - icon: github
         href: https://github.com/Bauer1
         aria-label: GitHub
