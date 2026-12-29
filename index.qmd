@@ -1,0 +1,14 @@
+---
+title: "Mathematics, Statistics & Machine Learning"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: true
+  filter-ui: true
+page-layout: full
+---
+
+Research notes, computational experiments,
+and mathematical foundations of Data Science.

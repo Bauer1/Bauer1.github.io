@@ -1,0 +1,1104 @@
+---
+title: "A/B Testing: From Mathematical Theory to Business Decisions"
+subtitle: "A mathematical and computational investigation of controlled experiments"
+author: "Bauyrzhan Zhumabay"
+date: "2026-12-29"
+categories:
+  - Statistics
+  - Mathematics
+  - Data Science
+  - A/B Testing
+  - Python
+jupyter: python3
+number-sections: true
+toc: true
+toc-depth: 3
+draft: false
+---
+
+## Abstract {.unnumbered}
+
+A/B testing is one of the fundamental tools of modern
+data-driven decision-making. Despite its widespread adoption,
+its statistical foundations are often treated as a black box.
+
+This article investigates A/B testing from first principles,
+starting with the Bernoulli probability model and maximum
+likelihood estimation, and proceeding to hypothesis testing,
+confidence intervals, and statistical power.
+
+The theoretical results will be examined through Monte Carlo
+simulations implemented in Python. A hypothetical banking
+cashback experiment serves as a practical example connecting
+statistical inference with business decision-making.
+
+## Introduction
+
+Modern businesses continuously face decisions under uncertainty.
+Should a bank increase its cashback rate? Will a new recommendation
+algorithm improve customer engagement? Does a redesigned interface
+increase conversion?
+
+Observational data alone may not provide reliable answers to
+these questions because observed differences can arise from
+confounding factors rather than the intervention itself.
+
+Randomized controlled experiments, commonly known as A/B tests,
+provide a systematic framework for estimating causal effects
+under appropriate experimental assumptions.
+
+However, conducting an A/B test involves considerably more than
+calculating a p-value. A reliable experiment requires a clear
+statistical model, an appropriate estimator, sufficient sample
+size, and a careful interpretation of uncertainty.
+
+### Research objectives
+
+This article addresses the following questions:
+
+1. How can an A/B experiment be formalized mathematically?
+2. How can the treatment effect be estimated?
+3. What statistical properties does the estimator possess?
+4. How can we distinguish a genuine treatment effect from
+   random variation?
+5. How many observations are required for a reliable experiment?
+6. Does statistical significance necessarily imply business value?
+
+The investigation combines mathematical derivations,
+computational experiments, and economic interpretation.
+
+### Business case: a banking cashback experiment
+
+Consider a hypothetical bank investigating whether an increase
+in cashback can improve customer activity.
+
+Customers are randomly assigned to one of two groups:
+
+| Group | Cashback rate | Role |
+|-------|---------------|------|
+| A     | 1%            | Control |
+| B     | 3%            | Treatment |
+
+The primary outcome is whether a customer makes at least
+one purchase within a 30-day observation period.
+
+The objective is to determine whether increasing the cashback
+rate produces a statistically and economically meaningful
+increase in customer conversion.
+
+All numerical parameters used in this investigation are
+hypothetical. No proprietary banking data is used.
+
+## Mathematical Foundations
+
+### Formalizing the experiment
+
+Let us consider two mutually independent random samples:
+
+$$
+X_1,\ldots,X_n
+\overset{\mathrm{i.i.d.}}{\sim}
+\operatorname{Bernoulli}(p_A),
+$$
+
+$$
+Y_1,\ldots,Y_m
+\overset{\mathrm{i.i.d.}}{\sim}
+\operatorname{Bernoulli}(p_B),
+$$
+
+where:
+
+- $n$ and $m$ are the sample sizes;
+- $p_A$ is the control group conversion probability;
+- $p_B$ is the treatment group conversion probability;
+- $p_A,p_B\in(0,1)$.
+
+Each random variable takes the value 1 if the customer
+makes at least one purchase during the observation period,
+and 0 otherwise.
+
+The total numbers of active customers are
+
+$$
+S_A=\sum_{i=1}^{n}X_i,
+\qquad
+S_B=\sum_{j=1}^{m}Y_j.
+$$
+
+Consequently,
+
+$$
+S_A\sim\operatorname{Binomial}(n,p_A),
+\qquad
+S_B\sim\operatorname{Binomial}(m,p_B).
+$$
+
+The parameter of interest is the absolute treatment effect:
+
+$$
+\boxed{\Delta=p_B-p_A.}
+$$ {#eq-treatment-effect}
+
+For example, an increase in conversion from 20% to 22%
+corresponds to an absolute treatment effect of 2 percentage
+points and a relative uplift of 10%.
+
+::: {.callout-note}
+## Model assumptions
+
+The analysis assumes randomized customer-level assignment,
+independent observations, consistent outcome measurement,
+and a fixed observation period.
+
+Customers are analyzed according to their originally assigned
+groups, following the intention-to-treat principle.
+
+A causal interpretation additionally requires the absence
+of interference between customers.
+:::
+
+### Maximum likelihood estimation
+
+The probability mass function of a Bernoulli random variable is
+
+$$
+P(X=x)=p^x(1-p)^{1-x},
+\qquad x\in\{0,1\}.
+$$
+
+Using the independence of observations, the joint likelihood
+function can be expressed as
+
+$$
+L(p_A,p_B)=
+p_A^{S_A}(1-p_A)^{n-S_A}
+p_B^{S_B}(1-p_B)^{m-S_B}.
+$$
+
+Taking the natural logarithm gives
+
+$$
+\begin{aligned}
+\ell(p_A,p_B)
+={}&S_A\log p_A+(n-S_A)\log(1-p_A)\\
+&+S_B\log p_B+(m-S_B)\log(1-p_B).
+\end{aligned}
+$$
+
+To obtain the maximum likelihood estimators, we differentiate
+the log-likelihood function:
+
+$$
+\frac{\partial\ell}{\partial p_A}
+=
+\frac{S_A}{p_A}
+-
+\frac{n-S_A}{1-p_A}=0,
+$$
+
+$$
+\frac{\partial\ell}{\partial p_B}
+=
+\frac{S_B}{p_B}
+-
+\frac{m-S_B}{1-p_B}=0.
+$$
+
+Solving these equations yields
+
+$$
+\boxed{
+\widehat p_A=\frac{S_A}{n},
+\qquad
+\widehat p_B=\frac{S_B}{m}.
+}
+$$
+
+For nondegenerate samples, the log-likelihood is strictly
+concave, so these stationary points are unique maximizers.
+For all-zero or all-one samples, the maximizers lie on
+the boundary of the closed parameter space $[0,1]$.
+
+By the invariance property of maximum likelihood estimation,
+the estimator of the treatment effect is
+
+$$
+\boxed{
+\widehat\Delta=\widehat p_B-\widehat p_A.
+}
+$$ {#eq-effect-estimator}
+
+Thus, the difference between observed conversion rates
+is not merely a convenient business metric. It is the
+maximum likelihood estimator of the absolute treatment effect
+under the Bernoulli model.
+
+### Statistical properties of the estimator
+
+A useful estimator should possess desirable statistical
+properties. We investigate unbiasedness, variance,
+consistency, and asymptotic normality.
+
+#### Unbiasedness
+
+Since
+
+$$
+\mathbb E[\widehat p_A]=p_A,
+\qquad
+\mathbb E[\widehat p_B]=p_B,
+$$
+
+we obtain
+
+$$
+\begin{aligned}
+\mathbb E[\widehat\Delta]
+&=\mathbb E[\widehat p_B-\widehat p_A]\\
+&=p_B-p_A\\
+&=\Delta.
+\end{aligned}
+$$
+
+Therefore, $\widehat\Delta$ is an unbiased estimator
+of the treatment effect.
+
+#### Variance
+
+For a Bernoulli random variable,
+
+$$
+\operatorname{Var}(X)=p(1-p).
+$$
+
+Using the independence of the two samples,
+
+$$
+\begin{aligned}
+\operatorname{Var}(\widehat\Delta)
+&=\operatorname{Var}(\widehat p_B)
++\operatorname{Var}(\widehat p_A).
+\end{aligned}
+$$
+
+Hence,
+
+$$
+\boxed{
+\operatorname{Var}(\widehat\Delta)
+=
+\frac{p_A(1-p_A)}{n}
++
+\frac{p_B(1-p_B)}{m}.
+}
+$$ {#eq-effect-variance}
+
+This expression reveals an important practical result:
+increasing the sample sizes reduces the uncertainty
+associated with the estimated treatment effect.
+
+#### Consistency
+
+By the Law of Large Numbers,
+
+$$
+\widehat p_A\xrightarrow{P}p_A,
+\qquad
+\widehat p_B\xrightarrow{P}p_B.
+$$
+
+Applying the Continuous Mapping Theorem gives
+
+$$
+\boxed{
+\widehat\Delta\xrightarrow{P}\Delta
+}
+$$
+
+as $n,m\to\infty$.
+
+In other words, the estimated treatment effect converges
+in probability to the true treatment effect.
+
+#### Asymptotic normality
+
+By the Central Limit Theorem,
+
+$$
+\frac{\widehat p_A-p_A}
+{\sqrt{p_A(1-p_A)/n}}
+\xrightarrow{d}\mathcal N(0,1),
+$$
+
+and
+
+$$
+\frac{\widehat p_B-p_B}
+{\sqrt{p_B(1-p_B)/m}}
+\xrightarrow{d}\mathcal N(0,1).
+$$
+
+Assuming that the allocation fraction satisfies
+
+$$
+\frac{n}{n+m}\to\lambda\in(0,1),
+$$
+
+the independence of the samples and Slutsky's theorem imply
+
+$$
+\boxed{
+\frac{\widehat\Delta-\Delta}
+{\sqrt{
+\frac{p_A(1-p_A)}{n}
++
+\frac{p_B(1-p_B)}{m}
+}}
+\xrightarrow{d}\mathcal N(0,1).
+}
+$$ {#eq-asymptotic-normality}
+
+For sufficiently large samples, we can therefore use
+the approximation
+
+$$
+\widehat\Delta\approx
+\mathcal N\left(
+\Delta,
+\frac{p_A(1-p_A)}{n}
++
+\frac{p_B(1-p_B)}{m}
+\right).
+$$
+
+This result provides the theoretical foundation for
+large-sample hypothesis testing and confidence intervals.
+
+### Hypothesis testing
+
+Suppose that we want to determine whether the cashback
+intervention has changed the conversion probability.
+
+We formulate the following two-sided hypotheses:
+
+$$
+H_0:p_A=p_B,
+$$
+
+$$
+H_1:p_A\neq p_B.
+$$
+
+Equivalently,
+
+$$
+H_0:\Delta=0
+\qquad\text{versus}\qquad
+H_1:\Delta\neq0.
+$$
+
+Under the null hypothesis, both groups share a common
+conversion probability $p$.
+
+Its restricted maximum likelihood estimator is the
+pooled sample proportion:
+
+$$
+\widehat p=
+\frac{S_A+S_B}{n+m}.
+$$
+
+Substituting this estimator into the variance expression
+under the null hypothesis gives the pooled standard error:
+
+$$
+\widehat{\operatorname{SE}}_0
+=
+\sqrt{
+\widehat p(1-\widehat p)
+\left(\frac{1}{n}+\frac{1}{m}\right)
+}.
+$$
+
+The resulting two-proportion Z-test statistic is
+
+$$
+\boxed{
+Z=
+\frac{\widehat p_B-\widehat p_A}
+{\sqrt{
+\widehat p(1-\widehat p)
+\left(\frac{1}{n}+\frac{1}{m}\right)
+}}.
+}
+$$ {#eq-z-statistic}
+
+Under $H_0$, the Central Limit Theorem and Slutsky's
+theorem imply
+
+$$
+Z\xrightarrow{d}\mathcal N(0,1).
+$$
+
+For a significance level $\alpha$, we reject the null
+hypothesis when
+
+$$
+|Z|>z_{1-\alpha/2},
+$$
+
+where $z_{1-\alpha/2}$ is the corresponding quantile
+of the standard normal distribution.
+
+The approximate two-sided p-value is
+
+$$
+\boxed{
+p_{\mathrm{value}}=2\Phi(-|Z|).
+}
+$$
+
+Here, $\Phi$ denotes the cumulative distribution function
+of the standard normal distribution.
+
+::: {.callout-important}
+## Interpreting the p-value
+
+A p-value is not the probability that the null hypothesis
+is true. It measures how extreme the observed test statistic
+is relative to its distribution under the null hypothesis.
+
+Furthermore, failure to reject the null hypothesis does
+not establish the absence of a treatment effect.
+:::
+
+### Confidence intervals
+
+Hypothesis testing alone does not quantify the magnitude
+and uncertainty of the treatment effect.
+
+Unlike the hypothesis test, interval estimation does not
+impose the restriction $p_A=p_B$.
+
+We estimate the standard error using the unpooled
+sample proportions:
+
+$$
+\widehat{\operatorname{SE}}
+=
+\sqrt{
+\frac{\widehat p_A(1-\widehat p_A)}{n}
++
+\frac{\widehat p_B(1-\widehat p_B)}{m}
+}.
+$$
+
+Under the stated model assumptions, the ratio of the
+estimated standard error to the true standard error
+converges in probability to one.
+
+By Slutsky's theorem,
+
+$$
+\frac{\widehat\Delta-\Delta}
+{\widehat{\operatorname{SE}}}
+\xrightarrow{d}\mathcal N(0,1).
+$$
+
+Consequently, the asymptotic $(1-\alpha)$ confidence
+interval is
+
+$$
+\boxed{
+\widehat\Delta
+\pm
+z_{1-\alpha/2}
+\sqrt{
+\frac{\widehat p_A(1-\widehat p_A)}{n}
++
+\frac{\widehat p_B(1-\widehat p_B)}{m}
+}.
+}
+$$ {#eq-confidence-interval}
+
+This is known as the Wald confidence interval.
+
+Its frequentist interpretation concerns repeated experiments:
+approximately $(1-\alpha)$ of the constructed intervals
+should contain the true treatment effect in sufficiently
+large samples.
+
+The normal approximation may be unreliable for small
+samples or conversion probabilities close to zero or one.
+We will investigate these limitations computationally
+in subsequent sections.
+
+### From theory to simulation
+
+The mathematical framework establishes that the difference
+in sample proportions is unbiased, consistent, and
+asymptotically normal under the specified assumptions.
+
+However, asymptotic results describe limiting behavior.
+Real experiments are conducted with finite samples.
+
+The next stage of this investigation will use Monte Carlo
+simulations to examine how accurately these theoretical
+results describe finite-sample behavior.
+$$
+
+```{python}
+#| label: fig-z-test
+#| fig-cap: "Critical regions of a two-sided Z-test at a 5% significance level."
+#| echo: false
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+alpha = 0.05
+z_critical = norm.ppf(1 - alpha / 2)
+
+x = np.linspace(-4, 4, 1000)
+y = norm.pdf(x)
+
+fig, ax = plt.subplots(figsize=(9, 4.5))
+
+ax.plot(x, y, color="steelblue", linewidth=2)
+
+ax.fill_between(
+    x, y,
+    where=(np.abs(x) >= z_critical),
+    color="crimson",
+    alpha=0.5,
+    label="Rejection regions"
+)
+
+for z in [-z_critical, z_critical]:
+    ax.axvline(z, color="crimson", linestyle="--")
+
+ax.set_xlabel("Z-statistic")
+ax.set_ylabel("Probability density")
+ax.set_title("Two-sided Z-test")
+ax.legend()
+
+ax.spines[["top", "right"]].set_visible(False)
+
+plt.tight_layout()
+plt.show()
+```
+## Experimental Design and Statistical Power
+
+Before conducting an A/B experiment, we need to determine
+the number of observations required to detect a practically
+meaningful treatment effect.
+
+### Experimental parameters
+
+| Parameter | Value |
+|---|---:|
+| Baseline conversion | 20% |
+| Target conversion | 22% |
+| Minimum detectable effect | 2 pp |
+| Significance level | 0.05 |
+| Statistical power | 0.80 |
+| Allocation ratio | 1:1 |
+
+### Sample size determination
+
+Let $\bar p=(p_A+p_B)/2$. Under equal allocation,
+the approximate required sample size per group is
+
+$$
+n=
+\left\lceil
+\frac{
+\left(
+z_{1-\alpha/2}\sqrt{2\bar p(1-\bar p)}
++
+z_{1-\beta}\sqrt{p_A(1-p_A)+p_B(1-p_B)}
+\right)^2
+}{
+(p_B-p_A)^2
+}
+\right\rceil.
+$$
+
+We implement this expression in Python to investigate
+the relationship between sample size and the minimum
+detectable effect.
+
+```{python}
+#| label: fig-sample-size
+#| fig-cap: "Required sample size as a function of the minimum detectable effect."
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from src.sample_size import required_sample_size
+
+effects = np.linspace(0.005, 0.05, 200)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+
+for power in [0.80, 0.90, 0.95]:
+    sizes = [
+        required_sample_size(
+            p_a=0.20,
+            p_b=0.20 + effect,
+            power=power
+        )
+        for effect in effects
+    ]
+
+    ax.plot(
+        effects * 100,
+        sizes,
+        label=f"Power = {power:.0%}"
+    )
+
+ax.set_xlabel("Minimum detectable effect (pp)")
+ax.set_ylabel("Required sample size per group")
+ax.set_title("Sample Size and Statistical Power")
+ax.legend()
+ax.grid(alpha=0.2)
+
+plt.tight_layout()
+plt.show()
+```
+
+For the proposed cashback experiment, the approximate
+required sample size is 6,510 customers per group,
+corresponding to 13,020 customers in total.
+
+This is a theoretical planning estimate based on the
+normal approximation. Its actual statistical power will
+be investigated using Monte Carlo simulations.
+
+## Monte Carlo Simulations
+
+The previous sections established the theoretical properties
+of the treatment effect estimator.
+
+We now investigate these properties empirically through
+repeated independent experiments.
+
+### Simulation design
+
+We generate 10,000 independent A/B experiments under
+the following data-generating process:
+
+$$
+S_A\sim\operatorname{Binomial}(n,p_A),
+$$
+
+$$
+S_B\sim\operatorname{Binomial}(m,p_B).
+$$
+
+For each experiment, the treatment effect is estimated as
+
+$$
+\widehat\Delta^{(r)}
+=
+\frac{S_B^{(r)}}{m}
+-
+\frac{S_A^{(r)}}{n},
+\qquad r=1,\ldots,R.
+$$
+
+The simulation parameters are:
+
+| Parameter | Value |
+|---|---:|
+| Control conversion | 0.20 |
+| Treatment conversion | 0.22 |
+| Sample size per group | 6,510 |
+| True treatment effect | 0.02 |
+| Number of simulations | 10,000 |
+| Random seed | 42 |
+
+### Empirical properties of the estimator
+
+The empirical bias is estimated by
+
+$$
+\widehat{\operatorname{Bias}}
+=
+\frac{1}{R}\sum_{r=1}^{R}
+\widehat\Delta^{(r)}-\Delta.
+$$
+
+The empirical variance is calculated as
+
+$$
+\widehat{\operatorname{Var}}
+=
+\frac{1}{R-1}
+\sum_{r=1}^{R}
+\left(\widehat\Delta^{(r)}
+-\overline{\widehat\Delta}\right)^2.
+$$
+
+These quantities are compared with their theoretical
+counterparts.
+
+```{python}
+import numpy as np
+import pandas as pd
+
+from src.simulation import (
+    simulate_experiments,
+    theoretical_variance
+)
+
+p_a = 0.20
+p_b = 0.22
+n = 6510
+R = 10_000
+
+true_effect = p_b - p_a
+
+estimates = simulate_experiments(
+    p_a, p_b, n, n, R
+)
+
+var_theory = theoretical_variance(
+    p_a, p_b, n, n
+)
+
+results = pd.DataFrame({
+    "Statistic": [
+        "Expected value",
+        "Bias",
+        "Variance",
+        "Standard deviation"
+    ],
+    "Theoretical": [
+        true_effect,
+        0,
+        var_theory,
+        np.sqrt(var_theory)
+    ],
+    "Empirical": [
+        estimates.mean(),
+        estimates.mean() - true_effect,
+        estimates.var(ddof=1),
+        estimates.std(ddof=1)
+    ]
+})
+
+results
+```
+
+### Sampling distribution
+
+```{python}
+#| label: fig-sampling-distribution
+#| fig-cap: "Empirical sampling distribution and theoretical normal approximation."
+
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+se = np.sqrt(var_theory)
+
+x = np.linspace(
+    true_effect - 4 * se,
+    true_effect + 4 * se,
+    500
+)
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+ax.hist(
+    estimates,
+    bins=50,
+    density=True,
+    alpha=0.6,
+    color="steelblue",
+    label="Monte Carlo distribution"
+)
+
+ax.plot(
+    x,
+    norm.pdf(x, true_effect, se),
+    color="crimson",
+    linewidth=2,
+    label="Theoretical distribution"
+)
+
+ax.axvline(
+    true_effect,
+    color="black",
+    linestyle="--",
+    label="True effect"
+)
+
+ax.set_xlabel("Estimated treatment effect")
+ax.set_ylabel("Probability density")
+ax.legend()
+ax.spines[["top", "right"]].set_visible(False)
+
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| label: fig-qq-plot
+#| fig-cap: "Normal Q-Q plot of standardized treatment effect estimates."
+
+from scipy.stats import probplot
+
+standardized = (estimates - true_effect) / se
+
+fig, ax = plt.subplots(figsize=(6, 6))
+
+probplot(standardized, dist="norm", plot=ax)
+
+ax.set_title("Normal Q-Q Plot")
+ax.grid(alpha=0.2)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Type I error analysis
+
+A statistical test should control the probability of
+incorrectly rejecting a true null hypothesis.
+
+Under the null hypothesis, we set
+
+$$
+p_A=p_B=0.20.
+$$
+
+For each simulated experiment, we calculate the Z-statistic
+and its corresponding p-value.
+
+The empirical Type I error rate is estimated as
+
+$$
+\widehat{\alpha}
+=
+\frac{1}{R}
+\sum_{r=1}^{R}
+\mathbf{1}
+\left\{
+p_{\mathrm{value}}^{(r)}<\alpha
+\right\}.
+$$
+
+If the normal approximation is sufficiently accurate,
+the empirical rejection rate should be close to the
+nominal significance level of 0.05.
+
+```{python}
+from src.hypothesis_testing import simulate_rejection_rate
+
+alpha = 0.05
+n = 6510
+R = 10_000
+
+type_i_error = simulate_rejection_rate(
+    p_a=0.20,
+    p_b=0.20,
+    n_a=n,
+    n_b=n,
+    alpha=alpha,
+    n_simulations=R
+)
+
+print(f"Nominal significance: {alpha:.4f}")
+print(f"Empirical Type I error: {type_i_error:.4f}")
+```
+
+### Statistical power analysis
+
+Under the alternative hypothesis, the conversion
+probabilities are set to
+
+$$
+p_A=0.20,\qquad p_B=0.22.
+$$
+
+The empirical statistical power is estimated as
+
+$$
+\widehat{\pi}
+=
+\frac{1}{R}
+\sum_{r=1}^{R}
+\mathbf{1}
+\left\{
+p_{\mathrm{value}}^{(r)}<\alpha
+\right\}.
+$$
+
+The corresponding Type II error probability is
+
+$$
+\widehat{\beta}=1-\widehat{\pi}.
+$$
+
+```{python}
+empirical_power = simulate_rejection_rate(
+    p_a=0.20,
+    p_b=0.22,
+    n_a=n,
+    n_b=n,
+    alpha=alpha,
+    n_simulations=R
+)
+
+print(f"Target power: {0.80:.4f}")
+print(f"Empirical power: {empirical_power:.4f}")
+print(f"Type II error: {1 - empirical_power:.4f}")
+```
+
+### Monte Carlo uncertainty
+
+Monte Carlo estimates are themselves subject to sampling
+variability.
+
+For an estimated rejection probability $\widehat{\pi}$,
+the Monte Carlo standard error is
+
+$$
+\widehat{\operatorname{SE}}_{\mathrm{MC}}
+=
+\sqrt{
+\frac{\widehat{\pi}(1-\widehat{\pi})}{R}
+}.
+$$
+
+An approximate 95% confidence interval is therefore
+
+$$
+\widehat{\pi}
+\pm
+1.96\widehat{\operatorname{SE}}_{\mathrm{MC}}.
+$$
+
+```{python}
+import numpy as np
+import pandas as pd
+
+def monte_carlo_ci(rate, repetitions):
+    se = np.sqrt(rate * (1 - rate) / repetitions)
+    return rate - 1.96 * se, rate + 1.96 * se
+
+results = []
+
+for metric, target, estimate in [
+    ("Type I error", 0.05, type_i_error),
+    ("Statistical power", 0.80, empirical_power)
+]:
+    lower, upper = monte_carlo_ci(estimate, R)
+
+    results.append({
+        "Metric": metric,
+        "Target": target,
+        "Estimate": estimate,
+        "Lower CI": lower,
+        "Upper CI": upper
+    })
+
+pd.DataFrame(results).round(4)
+```
+
+### Statistical power curves
+
+We investigate how statistical power changes with sample
+size and the magnitude of the true treatment effect.
+
+Three alternative scenarios are considered:
+
+- Small effect: 1 percentage point.
+- Moderate effect: 2 percentage points.
+- Large effect: 3 percentage points.
+
+```{python}
+#| label: fig-power-curves
+#| fig-cap: "Empirical statistical power for different treatment effects and sample sizes."
+
+import matplotlib.pyplot as plt
+
+sample_sizes = np.linspace(
+    500, 30000, 60
+).astype(int)
+
+effects = [0.01, 0.02, 0.03]
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+for effect in effects:
+
+    powers = [
+        simulate_rejection_rate(
+            p_a=0.20,
+            p_b=0.20 + effect,
+            n_a=int(size),
+            n_b=int(size),
+            n_simulations=10_000,
+            seed=42
+        )
+        for size in sample_sizes
+    ]
+
+    ax.plot(
+        sample_sizes,
+        powers,
+        linewidth=2,
+        label=f"Effect = {effect * 100:.0f} pp"
+    )
+
+ax.axhline(
+    0.80,
+    color="black",
+    linestyle="--",
+    label="Target power"
+)
+
+ax.axvline(
+    6510,
+    color="gray",
+    linestyle=":",
+    label="Planned sample size"
+)
+
+ax.set_xlabel("Sample size per group")
+ax.set_ylabel("Statistical power")
+ax.set_ylim(0, 1.05)
+ax.set_title("Monte Carlo Power Analysis")
+ax.legend()
+ax.grid(alpha=0.2)
+
+plt.tight_layout()
+plt.show()
+```
+
+### Results and discussion
+
+The Monte Carlo experiments demonstrate that the
+two-proportion Z-test performs close to its theoretical
+design specifications under the independent Bernoulli model.
+
+The empirical Type I error rate was 5.07%, compared
+with the nominal significance level of 5%.
+
+The empirical statistical power was 79.56%, compared
+with the target power of 80%.
+
+Both deviations are consistent with Monte Carlo sampling
+variability, as indicated by the corresponding
+confidence intervals.
+
+These results provide numerical evidence supporting
+the normal approximation and the sample size formula
+for the investigated experimental configuration.
+
+However, they do not establish that the Z-test maintains
+its nominal properties under all possible sample sizes
+and conversion probabilities.
