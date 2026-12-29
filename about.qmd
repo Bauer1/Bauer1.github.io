@@ -1,19 +1,64 @@
 ---
-title: "About"
+title: "About Me"
 image: profile.jpg
 about:
   template: jolla
+  image-shape: round
+  image-width: 12em
   links:
-    - icon: bluesky
-      text: Bluesky
-      href: https://bsky.app/
+    - icon: github
+      text: GitHub
+      href: https://github.com/Bauer1
     - icon: linkedin
       text: LinkedIn
-      href: https://linkedin.com
-    - icon: github
-      text: Github
-      href: https://github.com
-
+      href: https://www.linkedin.com/in/zhumabay-baurzhan1009/
+toc: false
 ---
 
-About this blog
+## Biography
+
+I am a final-year undergraduate student in Fundamental
+Mathematics, interested in the intersection of mathematics,
+statistics, and computer science.
+
+My academic background includes mathematical analysis,
+linear algebra, probability theory, mathematical statistics,
+differential equations, and numerical methods.
+
+My professional interests lie in applying mathematical
+and computational methods to real-world problems,
+particularly in data science and machine learning.
+
+## Research experience
+
+My experience includes mathematical modeling,
+numerical computation, statistical analysis,
+and data visualization.
+
+I use Python for scientific computing, statistical analysis,
+and automation, and C++ for performance-critical
+numerical computations.
+
+## Education
+
+**Bachelor's Degree in Fundamental Mathematics**
+
+2026–2027 — Final academic year
+
+## Technical skills
+
+| Area | Technologies |
+|---|---|
+| Programming | Python, C, C++ |
+| Databases | SQL, PostgreSQL, MySQL |
+| Scientific computing | NumPy, SciPy |
+| Data analysis | Pandas, Excel |
+| Visualization | Matplotlib |
+| Development | Git, Linux, Jupyter |
+
+## Research philosophy
+
+I believe that effective data science requires both
+a rigorous understanding of mathematical foundations
+and the ability to translate theoretical results
+into reproducible computational experiments.

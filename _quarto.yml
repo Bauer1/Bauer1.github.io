@@ -3,15 +3,39 @@ project:
 
 website:
   title: "Bauyrzhan Zhumabay"
+  site-url: https://bauer1.github.io
   description: "Mathematics, Statistics and Machine Learning"
+
   navbar:
+    background: "#142332"
+    foreground: "#ffffff"
+
     left:
       - href: index.qmd
+        text: Home
+      - href: articles.qmd
         text: Articles
       - href: projects.qmd
         text: Projects
       - href: about.qmd
         text: About
+
+    right:
+      - icon: github
+        href: https://github.com/Bauer1
+        aria-label: GitHub
+      - icon: linkedin
+        href: https://www.linkedin.com/in/zhumabay-baurzhan1009/
+        aria-label: LinkedIn
+
+  page-footer:
+    left: "© 2026 Bauyrzhan Zhumabay"
+    right:
+      - icon: github
+        href: https://github.com/Bauer1
+      - icon: linkedin
+        href: https://www.linkedin.com/in/zhumabay-baurzhan1009/
+
   search: true
 
 format:
@@ -23,5 +47,8 @@ format:
     toc: true
     code-copy: true
     code-fold: true
+    smooth-scroll: true
     html-math-method: mathjax
 
+execute:
+  freeze: auto

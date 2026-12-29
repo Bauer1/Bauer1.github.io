@@ -1,0 +1,19 @@
+---
+title: "Projects"
+subtitle: "Selected research and software projects"
+toc: false
+---
+
+::: {.project-card}
+
+### A/B Testing from First Principles
+
+A mathematical and computational investigation of
+controlled experiments, statistical inference,
+Monte Carlo simulations, and business decision-making.
+
+**Technologies:** Python, NumPy, SciPy, Pandas, Matplotlib.
+
+[Source code](https://github.com/Bauer1/ab-testing-from-first-principles){.btn .btn-outline-primary}
+
+:::

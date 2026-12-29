@@ -1,0 +1,17 @@
+---
+title: "Articles"
+subtitle: "Research notes and computational investigations"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: true
+  filter-ui: true
+  fields: [image, date, title, description, categories]
+page-layout: full
+toc: false
+---
+
+Articles on mathematics, statistical inference,
+machine learning, and scientific computing.
