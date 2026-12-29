@@ -1,6 +1,8 @@
 ---
 title: "A/B Testing: From Mathematical Theory to Business Decisions"
 subtitle: "A mathematical and computational investigation of controlled experiments"
+description: "How large should a cashback experiment be? I use probability models and Monte Carlo simulations to study sample size, statistical power, and uncertainty in A/B tests."
+image: distributions.png
 author: "Bauyrzhan Zhumabay"
 date: "2026-12-29"
 categories:

@@ -2,9 +2,9 @@
 title: "About Me"
 image: profile.jpg
 about:
-  template: jolla
-  image-shape: round
-  image-width: 12em
+  template: trestles
+  image-shape: rounded
+  image-width: 16em
   links:
     - icon: github
       text: GitHub
@@ -15,7 +15,7 @@ about:
 toc: false
 ---
 
-## Biography
+## Bauyrzhan Zhumabay
 
 I am a final-year undergraduate student in Fundamental
 Mathematics, interested in the intersection of mathematics,
@@ -29,6 +29,10 @@ My professional interests lie in applying mathematical
 and computational methods to real-world problems,
 particularly in data science and machine learning.
 
+## Research interests
+
+I study mathematical statistics, statistical learning, and machine learning. I am especially interested in how experimental design shapes the conclusions we can draw from data, and how optimization and numerical methods make statistical models practical to compute.
+
 ## Research experience
 
 My experience includes mathematical modeling,
@@ -38,6 +42,8 @@ and data visualization.
 I use Python for scientific computing, statistical analysis,
 and automation, and C++ for performance-critical
 numerical computations.
+
+In [A/B Testing from First Principles](projects.qmd), I use Monte Carlo simulations to compare the observed behavior of hypothesis tests with theoretical predictions.
 
 ## Education
 

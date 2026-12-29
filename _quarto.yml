@@ -7,8 +7,8 @@ website:
   description: "Mathematics, Statistics and Machine Learning"
 
   navbar:
-    background: "#142332"
-    foreground: "#ffffff"
+    background: light
+    title: "BZ"
     pinned: true
 
     left:
@@ -34,10 +34,13 @@ website:
     right:
       - icon: github
         href: https://github.com/Bauer1
+        aria-label: GitHub
       - icon: linkedin
         href: https://www.linkedin.com/in/zhumabay-baurzhan1009/
+        aria-label: LinkedIn
 
   search: true
+  draft-mode: gone
 
 format:
   html:
@@ -45,10 +48,11 @@ format:
       light: flatly
       dark: darkly
     css: styles.css
+    grid:
+      body-width: 760px
     toc: true
     code-copy: true
     code-fold: true
-    smooth-scroll: true
     html-math-method: mathjax
 
 execute:

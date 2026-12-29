@@ -1,49 +1,65 @@
 ---
 title: "Bauyrzhan Zhumabay"
-subtitle: "Mathematics · Statistics · Data Science"
-image: profile.jpg
-about:
-  template: trestles
-  image-shape: round
-  image-width: 15em
-  links:
-    - icon: github
-      text: GitHub
-      href: https://github.com/Bauer1
-    - icon: linkedin
-      text: LinkedIn
-      href: https://www.linkedin.com/in/zhumabay-baurzhan1009/
-listing:
-  contents: posts
-  sort: "date desc"
-  type: default
-  max-items: 3
-  categories: false
+title-block-style: none
+page-layout: full
+body-classes: home
 toc: false
+anchor-sections: false
+listing:
+  - id: featured
+    contents: posts/ab-testing/index.qmd
+    type: default
+    image-align: left
+    fields: [image, title, description, categories]
+  - id: recent
+    contents: posts
+    sort: "date desc"
+    type: table
+    fields: [date, title]
+    date-format: "MMM D, YYYY"
+    max-items: 3
+    sort-ui: false
+    filter-ui: false
 ---
 
-## Welcome
+:::: {.intro}
+::: {.bio}
+# Bauyrzhan Zhumabay
 
-I am a final-year undergraduate student in Fundamental
-Mathematics with a strong interest in mathematical statistics,
-data science, and machine learning.
+[Mathematics, Statistics & Data Science]{.discipline}
 
-This website is a collection of my research notes,
-computational experiments, and independent projects.
+I'm a final-year undergraduate in Fundamental Mathematics. I explore mathematical statistics, machine learning, and optimization through theory and computational experiments.
 
-My approach is to connect mathematical theory with
-practical implementation and real-world applications.
-
-[Explore articles](articles.qmd){.btn .btn-primary}
+[Explore articles <i class="bi bi-arrow-right"></i>](articles.qmd){.btn .btn-primary}
 [View projects](projects.qmd){.btn .btn-outline-secondary}
+
+[<i class="bi bi-github"></i> GitHub](https://github.com/Bauer1){.social}
+[<i class="bi bi-linkedin"></i> LinkedIn](https://www.linkedin.com/in/zhumabay-baurzhan1009/){.social}
+:::
+
+![](surface.webp){.surface aria-hidden="true"}
+::::
 
 ## Research interests
 
+::: {.interests}
 - Mathematical Statistics
-- Statistical Learning
-- Numerical Methods
-- Optimization
 - Machine Learning
-- Experimental Design and Causal Inference
+- Statistical Learning
+- Optimization
+- Numerical Methods
+- Experimental Design
+- Scientific Computing
+:::
 
-## Latest articles
+## Featured research
+
+::: {#featured}
+:::
+
+## Recent publications
+
+::: {#recent}
+:::
+
+[All articles <i class="bi bi-arrow-right"></i>](articles.qmd)

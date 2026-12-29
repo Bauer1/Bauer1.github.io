@@ -6,12 +6,10 @@ listing:
   sort: "date desc"
   type: default
   categories: true
+  image-align: left
   sort-ui: true
   filter-ui: true
   fields: [image, date, title, description, categories]
-page-layout: full
+body-classes: archive
 toc: false
 ---
-
-Articles on mathematics, statistical inference,
-machine learning, and scientific computing.

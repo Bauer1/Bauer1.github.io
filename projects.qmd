@@ -4,16 +4,11 @@ subtitle: "Selected research and software projects"
 toc: false
 ---
 
-::: {.project-card}
+## A/B Testing from First Principles
 
-### A/B Testing from First Principles
+How many observations does a controlled experiment need to detect a meaningful change in conversion rates? I explore this question using a hypothetical bank cashback offer. The project connects statistical inference and Monte Carlo simulations with business decisions.
 
-A mathematical and computational investigation of
-controlled experiments, statistical inference,
-Monte Carlo simulations, and business decision-making.
+**Tools** · Python, NumPy, SciPy, Pandas, Matplotlib
 
-**Technologies:** Python, NumPy, SciPy, Pandas, Matplotlib.
-
-[Source code](https://github.com/Bauer1/ab-testing-from-first-principles){.btn .btn-outline-primary}
-
-:::
+[<i class="bi bi-github"></i> Repository](https://github.com/Bauer1/ab-testing-from-first-principles){.btn .btn-primary}
+[Read article <i class="bi bi-arrow-right"></i>](posts/ab-testing/index.qmd){.btn .btn-outline-secondary}
