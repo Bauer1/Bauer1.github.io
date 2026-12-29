@@ -2,9 +2,13 @@
   {
     "listing": "/index.html",
     "items": [
-      "/posts/ab-testing/index.html",
-      "/posts/post-with-code/index.html",
-      "/posts/welcome/index.html"
+      "/posts/ab-testing/index.html"
+    ]
+  },
+  {
+    "listing": "/articles.html",
+    "items": [
+      "/posts/ab-testing/index.html"
     ]
   }
 ]
